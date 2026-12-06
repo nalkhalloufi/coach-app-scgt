@@ -1,0 +1,15 @@
+**/*.log
+**/*.md
+**/*.php~
+**/._*
+**/.DS_Store
+**/Thumbs.db
+.git/
+.idea/
+.vscode/
+docs/
+var/
+vendor/
+compose*.yaml
+Dockerfile
+.dockerignore

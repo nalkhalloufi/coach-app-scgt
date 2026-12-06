@@ -1,0 +1,20 @@
+{
+	{$CADDY_GLOBAL_OPTIONS}
+
+	frankenphp {
+		{$FRANKENPHP_CONFIG}
+	}
+}
+
+{$CADDY_EXTRA_CONFIG}
+
+{$SERVER_NAME:localhost} {
+	root /app/public
+	encode zstd br gzip
+
+	# Pages publiques (convocations, cartes) : jamais indexées par les moteurs de recherche
+	header X-Robots-Tag "noindex, nofollow"
+	header -X-Powered-By
+
+	php_server
+}
