@@ -1,40 +1,39 @@
 {% extends 'base.html.twig' %}
 
 {% block contenu %}
-    <h1>Bonjour {{ app.user.prenom }} 👋</h1>
+    <h1>Bonjour {{ app.user.prenom }}</h1>
 
-    <div class="grille">
-        <div class="tuile tuile--bientot">
-            <div>
-                <div class="tuile__titre">Présences</div>
-                <div class="tuile__texte">Saisie des présences aux entraînements (étape 2)</div>
-            </div>
+    {% if not saison %}
+        <div class="bloc">
+            <p>Aucune saison n'est en cours.{% if is_granted('ROLE_ADMIN') %} <a href="{{ path('admin_saison_index') }}" data-turbo="false">Créer ou activer une saison</a>.{% else %} Un administrateur doit l'activer.{% endif %}</p>
         </div>
-        <div class="tuile tuile--bientot">
-            <div>
-                <div class="tuile__titre">Matchs et convocations</div>
-                <div class="tuile__texte">Composition et lien de convocation (étape 3)</div>
-            </div>
-        </div>
-        <div class="tuile tuile--bientot">
-            <div>
-                <div class="tuile__titre">Joueurs</div>
-                <div class="tuile__texte">Recherche dans tout le club (étape 1)</div>
-            </div>
-        </div>
-        <div class="tuile tuile--bientot">
-            <div>
-                <div class="tuile__titre">Cartes joueurs</div>
-                <div class="tuile__texte">Évaluations et cartes SCGT (étape 5)</div>
-            </div>
-        </div>
-        {% if is_granted('ROLE_ADMIN') %}
-            <a class="tuile" href="{{ path('admin') }}" data-turbo="false">
-                <div>
-                    <div class="tuile__titre">Administration</div>
-                    <div class="tuile__texte">Comptes des coachs et des administrateurs</div>
+    {% else %}
+        <h2>{{ is_granted('ROLE_ADMIN') ? 'Catégories' : 'Mes catégories' }} <small>{{ saison.libelle }}</small></h2>
+
+        <div class="grille">
+            {% for categorie in categories %}
+                <a class="tuile" href="{{ path('app_categorie', {id: categorie.id}) }}">
+                    <span class="tuile__icone" aria-hidden="true">{{ categorie.nom }}</span>
+                    <div>
+                        <div class="tuile__titre">{{ effectifs[categorie.id] ?? 0 }} joueurs</div>
+                        <div class="tuile__texte">
+                            {% set equipes = categorie.equipes|map(e => e.libelle) %}
+                            {{ equipes is empty ? 'Aucune équipe' : 'Équipes ' ~ equipes|join(', ') }}
+                        </div>
+                    </div>
+                </a>
+            {% else %}
+                <div class="bloc">
+                    Vous n'êtes affecté à aucune catégorie cette saison. Vous pouvez tout de même
+                    <a href="{{ path('app_joueurs') }}">rechercher les joueurs du club</a>.
                 </div>
-            </a>
-        {% endif %}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <h2 class="espace-haut">Bientôt</h2>
+    <div class="grille">
+        <div class="tuile tuile--bientot"><div><div class="tuile__titre">Présences</div><div class="tuile__texte">Planning et saisie des présences (étape 2)</div></div></div>
+        <div class="tuile tuile--bientot"><div><div class="tuile__titre">Matchs et convocations</div><div class="tuile__texte">Composition et lien de convocation (étape 3)</div></div></div>
     </div>
 {% endblock %}

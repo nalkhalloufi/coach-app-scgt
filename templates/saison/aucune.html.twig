@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block contenu %}
+    <div class="bloc">
+        <h1>Aucune saison en cours</h1>
+        <p>Un administrateur du club doit d'abord créer la saison et l'activer.</p>
+        {% if is_granted('ROLE_ADMIN') %}
+            <a class="bouton" href="{{ path('admin_saison_index') }}" data-turbo="false">Gérer les saisons</a>
+        {% endif %}
+    </div>
+{% endblock %}

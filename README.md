@@ -39,11 +39,30 @@ docker compose exec php bin/console app:creer-utilisateur prenom.nom@exemple.fr 
 
 Le mot de passe est demandé de façon masquée. Sans `--admin`, le compte créé est un simple coach. Les comptes suivants se gèrent ensuite dans l'administration (`/admin`).
 
+### Données de démonstration
+
+```bash
+docker compose exec php bin/console doctrine:fixtures:load -n   # ⚠ vide la base locale avant de la remplir
+```
+
+Deux saisons (2025-2026, 2026-2027 en cours), les catégories U11 à U14 et leurs équipes, environ 85 joueurs fictifs. Comptes, tous avec le mot de passe `motdepasse` :
+
+| Email | Profil |
+|---|---|
+| `admin@scgt.test` | Administrateur du club |
+| `coach.u13@scgt.test` | Coach principal U13, équipe U13A |
+| `adjoint.u13@scgt.test` | Coach adjoint U13, équipe U13B |
+| `coach.u14@scgt.test` | Coach principal U14, équipe U14A |
+| `coach.u11@scgt.test` | Coach U11, sans équipe attitrée |
+
 ### Tests
+
+Les tests s'appuient sur les données de démonstration ; chaque test tourne dans une transaction annulée à la fin.
 
 ```bash
 docker compose exec php bin/console doctrine:database:create --env=test --if-not-exists   # une seule fois
-docker compose exec php bin/console doctrine:migrations:migrate -n --env=test
+docker compose exec php bin/console doctrine:migrations:migrate -n --env=test             # après chaque nouvelle migration
+docker compose exec php bin/console doctrine:fixtures:load -n --env=test                  # après chaque changement des fixtures
 docker compose exec php bin/phpunit
 ```
 

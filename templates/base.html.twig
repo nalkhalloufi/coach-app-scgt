@@ -37,9 +37,13 @@
 
             {% if app.user %}
                 <nav class="nav" aria-label="Navigation principale">
-                    <a class="nav__lien" href="{{ path('app_accueil') }}" {% if route == 'app_accueil' %}aria-current="page"{% endif %}>
+                    <a class="nav__lien" href="{{ path('app_accueil') }}" {% if route in ['app_accueil', 'app_categorie'] %}aria-current="page"{% endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
                         Accueil
+                    </a>
+                    <a class="nav__lien" href="{{ path('app_joueurs') }}" {% if route starts with 'app_joueur' %}aria-current="page"{% endif %}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6"/></svg>
+                        Joueurs
                     </a>
                     {% if is_granted('ROLE_ADMIN') %}
                         <a class="nav__lien" href="{{ path('admin') }}" data-turbo="false">

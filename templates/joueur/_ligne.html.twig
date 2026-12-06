@@ -1,0 +1,11 @@
+{% set joueur = inscription.joueur %}
+<li>
+    <a class="ligne-joueur" href="{{ path('app_joueur', {id: joueur.id}) }}">
+        <span class="ligne-joueur__avatar" aria-hidden="true">{{ joueur.prenom|first }}{{ joueur.nom|first }}</span>
+        <span class="ligne-joueur__nom">
+            <strong>{{ joueur.prenom }}</strong> {{ joueur.nom }}
+            {% if joueur.poste %}<small>{{ joueur.poste.libelle }}</small>{% endif %}
+        </span>
+        <span class="pastille">{{ inscription.equipeHabituelle ? inscription.equipeHabituelle.libelle : inscription.categorie.nom }}</span>
+    </a>
+</li>

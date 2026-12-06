@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% set creation = joueur.id is null %}
+
+{% block title %}{{ creation ? 'Nouveau joueur' : joueur.nomComplet }} · Coach SCGT{% endblock %}
+
+{% block contenu %}
+    <a class="retour" href="{{ creation ? path('app_joueurs') : path('app_joueur', {id: joueur.id}) }}">← Annuler</a>
+    <h1>{{ creation ? 'Nouveau joueur' : joueur.nomComplet }}</h1>
+
+    {{ form_start(form, {attr: {class: 'bloc', novalidate: 'novalidate'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.joueur.prenom) }}
+        {{ form_row(form.joueur.nom) }}
+        {{ form_row(form.joueur.dateNaissance) }}
+        {{ form_row(form.categorie) }}
+        {{ form_row(form.equipeHabituelle) }}
+        {{ form_row(form.joueur.poste) }}
+        {{ form_row(form.joueur.numeroLicence) }}
+        {{ form_rest(form) }}
+        <button class="bouton bouton--bloc" type="submit">Enregistrer</button>
+    {{ form_end(form) }}
+{% endblock %}

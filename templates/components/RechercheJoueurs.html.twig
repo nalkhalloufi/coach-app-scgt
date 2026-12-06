@@ -1,0 +1,46 @@
+<div {{ attributes }}>
+    <div class="recherche">
+        <div class="champ recherche__texte">
+            <label for="recherche-q" class="sr-only">Rechercher un joueur</label>
+            <input type="search" id="recherche-q" data-model="debounce(250)|q"
+                   placeholder="Prénom, nom, licence ou équipe (U13B)…" autocomplete="off" enterkeyhint="search">
+        </div>
+        <div class="recherche__filtres">
+            <div class="champ">
+                <label for="recherche-categorie" class="sr-only">Catégorie</label>
+                <select id="recherche-categorie" data-model="categorie">
+                    <option value="">Toutes catégories</option>
+                    {% for categorie in this.categories %}
+                        <option value="{{ categorie.id }}">{{ categorie.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="champ">
+                <label for="recherche-poste" class="sr-only">Poste</label>
+                <select id="recherche-poste" data-model="poste">
+                    <option value="">Tous postes</option>
+                    {% for poste in this.postes %}
+                        <option value="{{ poste.value }}">{{ poste.libelle }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+
+    {% set resultats = this.resultats %}
+    <p class="recherche__compte" aria-live="polite" data-loading="addClass(chargement)">
+        {% if resultats|length > constant('LIMITE', this) %}
+            Plus de {{ constant('LIMITE', this) }} joueurs : affinez la recherche.
+        {% else %}
+            {{ resultats|length }} joueur{{ resultats|length > 1 ? 's' }}
+        {% endif %}
+    </p>
+
+    <ul class="liste-joueurs">
+        {% for inscription in resultats|slice(0, constant('LIMITE', this)) %}
+            {{ include('joueur/_ligne.html.twig', {inscription: inscription}) }}
+        {% else %}
+            <li class="liste-joueurs__vide">Aucun joueur ne correspond.</li>
+        {% endfor %}
+    </ul>
+</div>

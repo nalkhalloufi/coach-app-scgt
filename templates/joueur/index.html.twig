@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Joueurs · Coach SCGT{% endblock %}
+
+{% block contenu %}
+    <div class="titre-page">
+        <h1>Joueurs du club</h1>
+        <a class="bouton bouton--petit" href="{{ path('app_joueur_nouveau') }}">+ Ajouter</a>
+    </div>
+
+    <twig:RechercheJoueurs />
+{% endblock %}

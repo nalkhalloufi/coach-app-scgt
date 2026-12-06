@@ -181,3 +181,77 @@ h2 { font-size: 1.2rem; }
 .page-connexion__logo { height: 110px; width: auto; margin-bottom: .75rem; filter: drop-shadow(0 4px 10px rgb(0 0 0 / .5)); }
 .page-connexion__titre { color: var(--scgt-jaune); font-size: 1.3rem; font-weight: 800; margin-bottom: 1.25rem; text-align: center; }
 .page-connexion .bloc { width: 100%; max-width: 400px; padding: 1.5rem; border-top: 6px solid var(--scgt-jaune); }
+
+/* ---------- Utilitaires ---------- */
+.sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+h1 small, h2 small { font-size: .8rem; font-weight: 600; color: var(--texte-doux); }
+.espace-haut { margin-top: 1.75rem; }
+.sous-titre { color: var(--texte-doux); font-size: .9rem; margin: -.25rem 0 .75rem; }
+.retour {
+    display: inline-flex; align-items: center; min-height: 40px;
+    margin-bottom: .25rem; font-weight: 600; text-decoration: none;
+}
+.titre-page { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
+.titre-page h1 { margin: 0; }
+.bouton--petit { min-height: 40px; padding: .4rem .9rem; font-size: .9rem; }
+
+.pastille {
+    display: inline-block; padding: .15rem .55rem; border-radius: 999px;
+    font-size: .8rem; font-weight: 700; white-space: nowrap;
+    background: var(--scgt-jaune); color: var(--scgt-noir);
+}
+.pastille--gris { background: var(--bordure); color: var(--texte-doux); }
+
+/* ---------- Tuiles de catégorie ---------- */
+.tuile__icone {
+    flex: 0 0 auto; display: grid; place-items: center;
+    width: 52px; height: 52px; border-radius: 10px;
+    background: var(--scgt-noir); color: var(--scgt-jaune);
+    font-weight: 900; font-size: .95rem;
+}
+
+/* ---------- Recherche ---------- */
+.recherche { position: sticky; top: 60px; z-index: 5; background: var(--fond); padding-top: .25rem; }
+.recherche .champ { margin-bottom: .5rem; }
+.recherche input[type="search"] {
+    width: 100%; min-height: var(--tactile); padding: .6rem .85rem;
+    font: inherit; border: 1px solid var(--bordure); border-radius: 10px; background: #fff;
+}
+.recherche input[type="search"]:focus { outline: none; border-color: var(--scgt-vert); box-shadow: 0 0 0 3px rgb(26 115 64 / .2); }
+.recherche__filtres { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.recherche__compte { font-size: .85rem; color: var(--texte-doux); margin: .25rem 0 .5rem; }
+.recherche__compte.chargement { opacity: .5; }
+
+/* ---------- Liste des joueurs ---------- */
+.liste-joueurs {
+    list-style: none; margin: 0; padding: 0;
+    background: var(--surface); border-radius: var(--rayon); box-shadow: var(--ombre); overflow: hidden;
+}
+.liste-joueurs li + li { border-top: 1px solid var(--bordure); }
+.liste-joueurs__vide { padding: 1rem; color: var(--texte-doux); }
+.ligne-joueur {
+    display: flex; align-items: center; gap: .75rem;
+    min-height: 60px; padding: .5rem 1rem;
+    color: var(--texte); text-decoration: none;
+}
+.ligne-joueur:active, .ligne-joueur:hover { background: #F0F4EF; }
+.ligne-joueur__nom { flex: 1; min-width: 0; }
+.ligne-joueur__nom small { display: block; color: var(--texte-doux); font-size: .8rem; }
+.ligne-joueur__avatar {
+    flex: 0 0 auto; display: grid; place-items: center;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(145deg, var(--scgt-vert), var(--scgt-vert-clair));
+    color: var(--scgt-jaune); font-weight: 800; font-size: .9rem; text-transform: uppercase;
+}
+.ligne-joueur__avatar--grand { width: 64px; height: 64px; font-size: 1.4rem; }
+
+/* ---------- Fiche joueur ---------- */
+.fiche-joueur__entete { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.fiche-joueur__entete h1 { margin: 0; }
+.infos { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1rem; margin: 0 0 1.25rem; }
+.infos dt { color: var(--texte-doux); font-size: .9rem; }
+.infos dd { margin: 0; font-weight: 600; }
+.liste-simple { margin: 0; padding-left: 1.2rem; }

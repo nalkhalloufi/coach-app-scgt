@@ -36,6 +36,12 @@ final class DashboardController extends AbstractDashboardController
     {
         yield MenuItem::linkToRoute('Retour à l\'application', 'fa fa-arrow-left', 'app_accueil');
         yield MenuItem::section('Club');
+        yield MenuItem::linkTo(SaisonCrudController::class, 'Saisons', 'fa fa-calendar');
+        yield MenuItem::linkTo(CategorieCrudController::class, 'Catégories', 'fa fa-layer-group');
+        yield MenuItem::linkTo(EquipeCrudController::class, 'Équipes', 'fa fa-people-group');
+        yield MenuItem::section('Personnes');
         yield MenuItem::linkTo(UtilisateurCrudController::class, 'Coachs et admins', 'fa fa-user');
+        yield MenuItem::linkTo(AffectationCoachCrudController::class, 'Affectations', 'fa fa-link');
+        yield MenuItem::linkTo(JoueurCrudController::class, 'Joueurs', 'fa fa-futbol');
     }
 }

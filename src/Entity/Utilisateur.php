@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\UtilisateurRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -48,6 +50,15 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
 
     #[ORM\Column]
     private bool $actif = true;
+
+    /** @var Collection<int, AffectationCoach> */
+    #[ORM\OneToMany(targetEntity: AffectationCoach::class, mappedBy: 'utilisateur', cascade: ['persist'], orphanRemoval: true)]
+    private Collection $affectations;
+
+    public function __construct()
+    {
+        $this->affectations = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -150,6 +161,29 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
     public function setActif(bool $actif): static
     {
         $this->actif = $actif;
+
+        return $this;
+    }
+
+    /** @return Collection<int, AffectationCoach> */
+    public function getAffectations(): Collection
+    {
+        return $this->affectations;
+    }
+
+    public function addAffectation(AffectationCoach $affectation): static
+    {
+        if (!$this->affectations->contains($affectation)) {
+            $this->affectations->add($affectation);
+            $affectation->setUtilisateur($this);
+        }
+
+        return $this;
+    }
+
+    public function removeAffectation(AffectationCoach $affectation): static
+    {
+        $this->affectations->removeElement($affectation);
 
         return $this;
     }

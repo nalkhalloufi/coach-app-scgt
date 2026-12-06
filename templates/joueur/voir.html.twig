@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ joueur.nomComplet }} · Coach SCGT{% endblock %}
+
+{% block contenu %}
+    <a class="retour" href="{{ inscription ? path('app_categorie', {id: inscription.categorie.id}) : path('app_joueurs') }}">← {{ inscription ? inscription.categorie.nom : 'Joueurs' }}</a>
+
+    <div class="bloc fiche-joueur">
+        <div class="fiche-joueur__entete">
+            <span class="ligne-joueur__avatar ligne-joueur__avatar--grand" aria-hidden="true">{{ joueur.prenom|first }}{{ joueur.nom|first }}</span>
+            <div>
+                <h1>{{ joueur.prenom }} {{ joueur.nom }}</h1>
+                {% if not joueur.actif %}<span class="pastille pastille--gris">Inactif</span>{% endif %}
+            </div>
+        </div>
+
+        <dl class="infos">
+            <dt>Saison {{ inscription ? inscription.saison.libelle : '' }}</dt>
+            <dd>
+                {% if inscription %}
+                    {{ inscription.categorie.nom }}{% if inscription.equipeHabituelle %} · équipe habituelle {{ inscription.equipeHabituelle.libelle }}{% endif %}
+                {% else %}
+                    Pas inscrit pour la saison en cours
+                {% endif %}
+            </dd>
+            <dt>Né le</dt>
+            <dd>{{ joueur.dateNaissance|date('d/m/Y') }}</dd>
+            <dt>Poste</dt>
+            <dd>{{ joueur.poste ? joueur.poste.libelle : '—' }}</dd>
+            <dt>Licence</dt>
+            <dd>{{ joueur.numeroLicence ?? '—' }}</dd>
+        </dl>
+
+        {% if is_granted('JOUEUR_MODIFIER', joueur) %}
+            <a class="bouton bouton--secondaire bouton--bloc" href="{{ path('app_joueur_modifier', {id: joueur.id}) }}">
+                {{ inscription ? 'Modifier' : 'Inscrire pour la saison en cours' }}
+            </a>
+        {% endif %}
+    </div>
+
+    {% set anciennes = joueur.inscriptions|filter(i => i != inscription) %}
+    {% if anciennes is not empty %}
+        <div class="bloc">
+            <h2>Saisons précédentes</h2>
+            <ul class="liste-simple">
+                {% for ancienne in anciennes|sort((a, b) => b.saison.dateDebut <=> a.saison.dateDebut) %}
+                    <li>{{ ancienne.saison.libelle }} : {{ ancienne.equipeHabituelle ? ancienne.equipeHabituelle.libelle : ancienne.categorie.nom }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+{% endblock %}

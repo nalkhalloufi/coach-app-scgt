@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ categorie.nom }} · Coach SCGT{% endblock %}
+
+{% block contenu %}
+    <a class="retour" href="{{ path('app_accueil') }}">← Accueil</a>
+
+    <div class="titre-page">
+        <h1>{{ categorie.nom }} <small>{{ categorie.saison.libelle }}</small></h1>
+        {% if is_granted('CATEGORIE_GERER', categorie) %}
+            <a class="bouton bouton--petit" href="{{ path('app_joueur_nouveau', {categorie: categorie.id}) }}">+ Joueur</a>
+        {% endif %}
+    </div>
+
+    <p class="sous-titre">
+        {{ inscriptions|length }} joueur{{ inscriptions|length > 1 ? 's' }}
+        {% if categorie.equipes is not empty %} · équipes {{ categorie.equipes|map(e => e.libelle)|join(', ') }}{% endif %}
+        {% if categorie.anneesNaissance is not empty %} · nés en {{ categorie.anneesNaissance|join(', ') }}{% endif %}
+    </p>
+
+    {% if categorie.affectations is not empty %}
+        <p class="sous-titre">
+            Coachs :
+            {% for affectation in categorie.affectations %}
+                {{ affectation.utilisateur.nomComplet }}{% if affectation.equipe %} ({{ affectation.equipe.libelle }}){% endif %}{{ not loop.last ? ', ' }}
+            {% endfor %}
+        </p>
+    {% endif %}
+
+    <ul class="liste-joueurs">
+        {% for inscription in inscriptions %}
+            {{ include('joueur/_ligne.html.twig') }}
+        {% else %}
+            <li class="liste-joueurs__vide">Aucun joueur inscrit pour l'instant.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}
