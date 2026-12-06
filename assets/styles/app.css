@@ -255,3 +255,78 @@ h1 small, h2 small { font-size: .8rem; font-weight: 600; color: var(--texte-doux
 .infos dt { color: var(--texte-doux); font-size: .9rem; }
 .infos dd { margin: 0; font-weight: 600; }
 .liste-simple { margin: 0; padding-left: 1.2rem; }
+
+/* ---------- Formulaires en grille (heures et dates côte à côte) ---------- */
+.formulaire-grille { display: grid; grid-template-columns: 1fr 1fr; column-gap: .75rem; }
+.formulaire-grille > * { grid-column: 1 / -1; }
+.formulaire-grille > .champ--demi { grid-column: auto; }
+.bouton--danger { background: transparent; color: var(--danger); border-color: var(--danger); margin-top: .5rem; }
+.bouton--danger:hover { background: var(--danger-fond); }
+
+/* ---------- Planning ---------- */
+.ligne-planning {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .6rem;
+    padding: .75rem 0; border-top: 1px solid var(--bordure);
+    color: var(--texte); text-decoration: none;
+}
+.ligne-planning small { flex-basis: 100%; color: var(--texte-doux); }
+.ligne-planning span { color: var(--texte-doux); }
+.bloc .titre-page h2 { margin: 0; }
+
+/* ---------- Liste des séances ---------- */
+.liste-seances { list-style: none; margin: 0 0 1.25rem; padding: 0;
+    background: var(--surface); border-radius: var(--rayon); box-shadow: var(--ombre); overflow: hidden; }
+.liste-seances li + li { border-top: 1px solid var(--bordure); }
+.ligne-seance { display: flex; align-items: center; gap: .75rem; min-height: 60px; padding: .5rem 1rem; color: var(--texte); text-decoration: none; }
+.ligne-seance:hover { background: #F0F4EF; }
+.ligne-seance__date { flex: 0 0 auto; width: 52px; text-align: center; line-height: 1.1; }
+.ligne-seance__date strong { display: block; font-size: 1.25rem; }
+.ligne-seance__date small { font-size: .75rem; text-transform: uppercase; color: var(--texte-doux); }
+.ligne-seance__infos { flex: 1; min-width: 0; }
+.ligne-seance__infos small { display: block; color: var(--texte-doux); }
+.ligne-seance--annulee { opacity: .6; }
+.ligne-seance--annulee .ligne-seance__infos strong { text-decoration: line-through; }
+.pastille--alerte { background: var(--danger-fond); color: var(--danger); }
+.pastille--ok { background: var(--succes-fond); color: var(--scgt-vert-fonce); }
+
+/* ---------- Feuille de présence ---------- */
+.presences { list-style: none; margin: 0 0 1rem; padding: 0;
+    background: var(--surface); border-radius: var(--rayon); box-shadow: var(--ombre); overflow: hidden; }
+.presence { padding: .5rem .75rem; border-top: 1px solid var(--bordure); }
+.presence:first-child { border-top: 0; }
+.presence__ligne { display: flex; align-items: center; gap: .5rem; }
+.presence__nom { flex: 1; min-width: 0; line-height: 1.2; }
+.presence__nom small { display: block; color: var(--texte-doux); font-size: .75rem; }
+.presence__choix { display: flex; flex: 0 0 auto; border-radius: 10px; overflow: hidden; border: 1px solid var(--bordure); }
+.presence__choix input { position: absolute; opacity: 0; pointer-events: none; }
+.presence__choix label {
+    display: grid; place-items: center; width: 46px; height: 46px;
+    font-weight: 800; cursor: pointer; background: #fff; color: var(--texte-doux);
+    user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.presence__choix label + input + label, .presence__choix input + label ~ label { border-left: 1px solid var(--bordure); }
+.presence__choix input:focus-visible + label { outline: 3px solid var(--scgt-jaune); outline-offset: -3px; }
+.presence__choix input[value="PRESENT"]:checked + label { background: var(--scgt-vert); color: #fff; }
+.presence__choix input[value="ABSENT"]:checked + label { background: var(--danger); color: #fff; }
+.presence__choix input[value="JUSTIFIE"]:checked + label { background: var(--scgt-jaune); color: var(--scgt-noir); }
+.presence__motif { display: none; margin-top: .4rem; }
+.presence:has(input[value="JUSTIFIE"]:checked) .presence__motif { display: block; }
+.presence__motif select { width: 100%; min-height: 40px; font: inherit; padding: .3rem .6rem; border: 1px solid var(--bordure); border-radius: 8px; background: #fff; }
+.presence__retirer { background: none; border: 0; color: var(--danger); font: inherit; font-size: .8rem; padding: .25rem 0 0; cursor: pointer; }
+.presence:has(input[value="ABSENT"]:checked) { background: #FDF3F2; }
+
+.barre-enregistrer {
+    position: sticky; bottom: calc(var(--barre-nav) + env(safe-area-inset-bottom) + .5rem); z-index: 6;
+    display: flex; align-items: center; gap: .75rem;
+    padding: .6rem .75rem; border-radius: var(--rayon);
+    background: var(--scgt-noir); color: #fff; box-shadow: 0 4px 16px rgb(0 0 0 / .25);
+}
+.barre-enregistrer__compte { flex: 1; font-size: .85rem; }
+.barre-enregistrer__compte strong { color: var(--scgt-jaune); font-size: 1.1rem; }
+@media (min-width: 768px) { .barre-enregistrer { bottom: 1rem; } }
+.actions-seance { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.alerte--info { background: #FFF9CC; color: #5C5200; }
+.ligne-joueur--bouton { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.tuile--compacte { min-height: 56px; margin-bottom: 1rem; border-left-color: var(--scgt-jaune); }
+.tuile--alerte { margin-bottom: 1rem; border-left-color: var(--danger); }
+.tuile--alerte .tuile__icone { background: var(--danger); color: #fff; }

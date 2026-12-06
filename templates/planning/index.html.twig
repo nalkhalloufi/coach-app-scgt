@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Planning {{ categorie.nom }} · Coach SCGT{% endblock %}
+
+{% block contenu %}
+    <a class="retour" href="{{ path('app_categorie', {id: categorie.id}) }}">← {{ categorie.nom }}</a>
+    <h1>Planning {{ categorie.nom }} <small>{{ categorie.saison.libelle }}</small></h1>
+    <p class="sous-titre">Les séances de la saison sont générées à partir des créneaux, en sautant les périodes sans entraînement.</p>
+
+    <section class="bloc">
+        <div class="titre-page">
+            <h2>Créneaux d'entraînement</h2>
+            <a class="bouton bouton--petit" href="{{ path('app_creneau_nouveau', {categorie: categorie.id}) }}">+ Créneau</a>
+        </div>
+        {% for creneau in creneaux %}
+            <a class="ligne-planning" href="{{ path('app_creneau_modifier', {categorie: categorie.id, id: creneau.id}) }}">
+                <strong>{{ creneau.libelle }}</strong>
+                <span>{{ creneau.lieu ?? '' }}</span>
+                <small>du {{ creneau.dateDebut|date('d/m/Y') }} au {{ creneau.dateFin|date('d/m/Y') }}</small>
+            </a>
+        {% else %}
+            <p class="sous-titre">Aucun créneau : ajoutez par exemple « Mardi 18:00 – 19:30 ».</p>
+        {% endfor %}
+    </section>
+
+    <section class="bloc">
+        <div class="titre-page">
+            <h2>Périodes sans entraînement</h2>
+            <a class="bouton bouton--petit bouton--secondaire" href="{{ path('app_periode_nouvelle', {categorie: categorie.id}) }}">+ Période</a>
+        </div>
+        {% for periode in periodes %}
+            <a class="ligne-planning" href="{{ path('app_periode_modifier', {categorie: categorie.id, id: periode.id}) }}">
+                <strong>{{ periode.motif }}</strong>
+                <small>du {{ periode.dateDebut|date('d/m/Y') }} au {{ periode.dateFin|date('d/m/Y') }}</small>
+            </a>
+        {% else %}
+            <p class="sous-titre">Aucune : vacances, terrain fermé…</p>
+        {% endfor %}
+    </section>
+
+    <a class="bouton bouton--secondaire bouton--bloc" href="{{ path('app_seance_exceptionnelle', {categorie: categorie.id}) }}">+ Séance exceptionnelle</a>
+{% endblock %}

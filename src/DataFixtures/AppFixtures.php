@@ -4,13 +4,22 @@ namespace App\DataFixtures;
 
 use App\Entity\AffectationCoach;
 use App\Entity\Categorie;
+use App\Entity\CreneauType;
 use App\Entity\Equipe;
 use App\Entity\InscriptionSaison;
 use App\Entity\Joueur;
+use App\Entity\PeriodeSansEntrainement;
+use App\Entity\Presence;
 use App\Entity\Saison;
 use App\Entity\Utilisateur;
+use App\Enum\JourSemaine;
+use App\Enum\MotifAbsence;
 use App\Enum\Poste;
 use App\Enum\RoleAffectation;
+use App\Enum\StatutPresence;
+use App\Repository\InscriptionSaisonRepository;
+use App\Repository\SeanceRepository;
+use App\Service\PlanningCategorie;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -51,8 +60,28 @@ final class AppFixtures extends Fixture
     /** @var array<string, int> */
     private array $nomsUtilises = [];
 
-    public function __construct(private readonly UserPasswordHasherInterface $hasher)
-    {
+    /** Créneaux types de la saison en cours : catégorie => [jours, début, fin, lieu] */
+    private const array CRENEAUX = [
+        'U11' => [[JourSemaine::MERCREDI], '14:00', '15:30', 'Stade de Gretz'],
+        'U12' => [[JourSemaine::MARDI, JourSemaine::JEUDI], '17:30', '19:00', 'Stade de Tournan'],
+        'U13' => [[JourSemaine::MARDI, JourSemaine::JEUDI], '18:00', '19:30', 'Stade de Gretz'],
+        'U14' => [[JourSemaine::LUNDI, JourSemaine::MERCREDI], '18:30', '20:00', 'Stade de Tournan'],
+    ];
+
+    /** Vacances scolaires (zone C, dates indicatives) : motif => [début, fin] */
+    private const array VACANCES = [
+        'Vacances de la Toussaint' => ['2026-10-17', '2026-11-01'],
+        'Vacances de Noël' => ['2026-12-19', '2027-01-03'],
+        'Vacances d\'hiver' => ['2027-02-13', '2027-02-28'],
+        'Vacances de printemps' => ['2027-04-10', '2027-04-25'],
+    ];
+
+    public function __construct(
+        private readonly UserPasswordHasherInterface $hasher,
+        private readonly PlanningCategorie $planning,
+        private readonly SeanceRepository $seances,
+        private readonly InscriptionSaisonRepository $inscriptions,
+    ) {
     }
 
     public function load(ObjectManager $manager): void
@@ -68,8 +97,68 @@ final class AppFixtures extends Fixture
         $categoriesPrecedentes = $this->categories($manager, $precedente);
 
         $this->joueurs($manager, $courante, $categoriesCourantes, $precedente, $categoriesPrecedentes);
-        $this->comptes($manager, $categoriesCourantes);
+        $comptes = $this->comptes($manager, $categoriesCourantes);
+        $manager->flush();
 
+        $this->planning($manager, $categoriesCourantes, $comptes);
+    }
+
+    /**
+     * Créneaux et vacances de la saison en cours, séances générées, puis présences saisies
+     * pour les séances passées, sauf les deux dernières de chaque catégorie (« à compléter »).
+     *
+     * @param array<string, Categorie>   $categories
+     * @param array<string, Utilisateur> $coachs     coach principal par catégorie
+     */
+    private function planning(ObjectManager $manager, array $categories, array $coachs): void
+    {
+        $saison = reset($categories)->getSaison();
+
+        foreach ($categories as $nom => $categorie) {
+            [$jours, $debut, $fin, $lieu] = self::CRENEAUX[$nom];
+            foreach ($jours as $jour) {
+                $manager->persist((new CreneauType())
+                    ->setCategorie($categorie)
+                    ->setJourSemaine($jour)
+                    ->setHeureDebut(new \DateTimeImmutable($debut))
+                    ->setHeureFin(new \DateTimeImmutable($fin))
+                    ->setLieu($lieu)
+                    ->setDateDebut(new \DateTimeImmutable($saison->getDateDebut()->format('Y').'-09-01'))
+                    ->setDateFin($saison->getDateFin()));
+            }
+            foreach (self::VACANCES as $motif => [$du, $au]) {
+                $manager->persist((new PeriodeSansEntrainement())
+                    ->setCategorie($categorie)
+                    ->setMotif($motif)
+                    ->setDateDebut(new \DateTimeImmutable($du))
+                    ->setDateFin(new \DateTimeImmutable($au)));
+            }
+        }
+        $manager->flush();
+
+        $maintenant = new \DateTimeImmutable();
+        foreach ($categories as $nom => $categorie) {
+            $this->planning->synchroniser($categorie);
+
+            $passees = array_values(array_filter(
+                $this->seances->findParCategorie($categorie),
+                static fn ($seance) => $seance->getDebut() < $maintenant,
+            ));
+            $joueurs = array_map(static fn ($i) => $i->getJoueur(), $this->inscriptions->findParCategorie($categorie));
+
+            foreach (\array_slice($passees, 0, -2) as $n => $seance) {
+                if (0 === $n % 15) {
+                    $seance->annuler('Terrain impraticable');
+                    continue;
+                }
+                foreach ($joueurs as $joueur) {
+                    $tirage = mt_rand(1, 100);
+                    $statut = $tirage <= 82 ? StatutPresence::PRESENT : ($tirage <= 92 ? StatutPresence::ABSENT : StatutPresence::JUSTIFIE);
+                    $motif = StatutPresence::JUSTIFIE === $statut ? MotifAbsence::cases()[mt_rand(0, 4)] : null;
+                    $seance->addPresence((new Presence($joueur))->saisir($statut, $motif, $coachs[$nom] ?? $coachs['admin']));
+                }
+            }
+        }
         $manager->flush();
     }
 
@@ -158,10 +247,14 @@ final class AppFixtures extends Fixture
         $manager->persist($ancien);
     }
 
-    /** @param array<string, Categorie> $categories */
-    private function comptes(ObjectManager $manager, array $categories): void
+    /**
+     * @param array<string, Categorie> $categories
+     *
+     * @return array<string, Utilisateur> coach principal par catégorie, et l'admin
+     */
+    private function comptes(ObjectManager $manager, array $categories): array
     {
-        $this->compte($manager, 'admin@scgt.test', 'Claire', 'Dubois', admin: true);
+        $admin = $this->compte($manager, 'admin@scgt.test', 'Claire', 'Dubois', admin: true);
 
         $karim = $this->compte($manager, 'coach.u13@scgt.test', 'Karim', 'Benali');
         $this->affecter($karim, $categories['U13'], 'A', RoleAffectation::PRINCIPAL);
@@ -175,6 +268,8 @@ final class AppFixtures extends Fixture
         // Coach de catégorie sans équipe attitrée : joueurs et présences, pas de matchs
         $sophie = $this->compte($manager, 'coach.u11@scgt.test', 'Sophie', 'Moreau');
         $this->affecter($sophie, $categories['U11'], null, RoleAffectation::PRINCIPAL);
+
+        return ['admin' => $admin, 'U11' => $sophie, 'U13' => $karim, 'U14' => $thomas];
     }
 
     private function compte(ObjectManager $manager, string $email, string $prenom, string $nom, bool $admin = false): Utilisateur

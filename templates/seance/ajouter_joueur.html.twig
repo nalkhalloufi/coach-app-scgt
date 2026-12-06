@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block contenu %}
+    <a class="retour" href="{{ path('app_seance', {id: seance.id}) }}">← Retour à la séance</a>
+    <h1>Ajouter un joueur</h1>
+    <p class="sous-titre">Joueur d'une autre catégorie venu à la séance {{ seance.categorie.nom }} du {{ seance.date|date('d/m') }}.</p>
+
+    <form method="get" class="recherche">
+        <div class="champ">
+            <label for="q" class="sr-only">Rechercher</label>
+            <input type="search" id="q" name="q" value="{{ q }}" placeholder="Prénom, nom ou équipe…" autofocus autocomplete="off">
+        </div>
+    </form>
+
+    {% if q %}
+        <ul class="liste-joueurs">
+            {% for inscription in resultats %}
+                {% set joueur = inscription.joueur %}
+                <li>
+                    <form method="post" action="{{ path('app_seance_inviter', {id: seance.id, joueur: joueur.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('inviter-' ~ seance.id) }}">
+                        <button type="submit" class="ligne-joueur ligne-joueur--bouton">
+                            <span class="ligne-joueur__avatar" aria-hidden="true">{{ joueur.prenom|first }}{{ joueur.nom|first }}</span>
+                            <span class="ligne-joueur__nom"><strong>{{ joueur.prenom }}</strong> {{ joueur.nom }}</span>
+                            <span class="pastille">{{ inscription.equipeHabituelle ? inscription.equipeHabituelle.libelle : inscription.categorie.nom }}</span>
+                        </button>
+                    </form>
+                </li>
+            {% else %}
+                <li class="liste-joueurs__vide">Aucun joueur trouvé dans les autres catégories.</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

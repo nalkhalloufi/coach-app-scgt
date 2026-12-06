@@ -39,13 +39,26 @@ docker compose exec php bin/console app:creer-utilisateur prenom.nom@exemple.fr 
 
 Le mot de passe est demandé de façon masquée. Sans `--admin`, le compte créé est un simple coach. Les comptes suivants se gèrent ensuite dans l'administration (`/admin`).
 
+### Import des licenciés (Footclubs)
+
+Dans Footclubs, exportez la « Liste licences » d'une catégorie en PDF, puis :
+
+```bash
+# Simulation : affiche ce qui serait créé ou mis à jour, sans rien enregistrer
+docker compose exec -T php bin/console app:importer-licences - < "/chemin/LICENCES U13.pdf"
+# Import réel
+docker compose exec -T php bin/console app:importer-licences - --confirmer < "/chemin/LICENCES U13.pdf"
+```
+
+Les joueurs sont reconnus par leur numéro de licence (sinon nom + prénom + date de naissance) : on peut réimporter sans créer de doublons. Ils sont inscrits pour la saison en cours dans la catégorie de leur année de naissance ; un joueur déjà inscrit garde sa catégorie et son équipe. Les photos ne sont pas importées (consentement parental). Le PDF reste sur votre poste : il ne doit pas être ajouté au dépôt Git.
+
 ### Données de démonstration
 
 ```bash
 docker compose exec php bin/console doctrine:fixtures:load -n   # ⚠ vide la base locale avant de la remplir
 ```
 
-Deux saisons (2025-2026, 2026-2027 en cours), les catégories U11 à U14 et leurs équipes, environ 85 joueurs fictifs. Comptes, tous avec le mot de passe `motdepasse` :
+Deux saisons (2025-2026, 2026-2027 en cours), les catégories U11 à U14 et leurs équipes, environ 85 joueurs fictifs, les créneaux d'entraînement et les vacances scolaires de la saison, et des présences déjà saisies (sauf les deux dernières séances de chaque catégorie, « à compléter »). Comptes, tous avec le mot de passe `motdepasse` :
 
 | Email | Profil |
 |---|---|

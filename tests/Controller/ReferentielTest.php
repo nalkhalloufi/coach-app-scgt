@@ -44,7 +44,7 @@ final class ReferentielTest extends WebTestCase
         $this->connecter('admin@scgt.test');
         $crawler = $this->client->request('GET', '/');
 
-        self::assertCount(4, $crawler->filter('a.tuile'));
+        self::assertCount(4, $crawler->filter('a.tuile[href^="/categories/"]'));
     }
 
     public function testLEffectifDUneCategorieEstTrieParPrenom(): void

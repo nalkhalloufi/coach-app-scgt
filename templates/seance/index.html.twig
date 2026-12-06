@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Séances · Coach SCGT{% endblock %}
+
+{% block contenu %}
+    <h1>Séances</h1>
+
+    <h2>À compléter {% if a_completer is not empty %}<span class="pastille pastille--alerte">{{ a_completer|length }}</span>{% endif %}</h2>
+    <ul class="liste-seances">
+        {% for seance in a_completer %}
+            {{ include('seance/_ligne.html.twig', {badge: '<span class="pastille pastille--alerte">À saisir</span>'}) }}
+        {% else %}
+            <li class="liste-joueurs__vide">Toutes les présences sont saisies 👍</li>
+        {% endfor %}
+    </ul>
+
+    <h2>À venir <small>14 prochains jours</small></h2>
+    <ul class="liste-seances">
+        {% for seance in a_venir %}
+            {{ include('seance/_ligne.html.twig', {badge: null}) }}
+        {% else %}
+            <li class="liste-joueurs__vide">Aucune séance prévue. Le planning se règle depuis la page de chaque catégorie.</li>
+        {% endfor %}
+    </ul>
+
+    {% if saisies is not empty %}
+        <h2>Dernières séances saisies</h2>
+        <ul class="liste-seances">
+            {% for seance in saisies %}
+                {% set presents = seance.presences|filter(p => p.statut.value == 'PRESENT')|length %}
+                {{ include('seance/_ligne.html.twig', {badge: '<span class="pastille pastille--ok">' ~ presents ~ '/' ~ seance.presences|length ~ '</span>'}) }}
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block contenu %}
+    <a class="retour" href="{{ path('app_seance', {id: seance.id}) }}">← Retour</a>
+    <h1>Annuler la séance</h1>
+    <p class="sous-titre">{{ seance.categorie.nom }} · {{ seance.date|format_date(pattern: 'EEEE d MMMM') }} · {{ seance.heureDebut|date('H:i') }}</p>
+
+    <form method="post" class="bloc">
+        <input type="hidden" name="_token" value="{{ csrf_token('annuler-' ~ seance.id) }}">
+        <div class="champ">
+            <label for="motif">Motif</label>
+            <input type="text" id="motif" name="motif" required placeholder="Météo, terrain impraticable…" list="motifs-annulation">
+            <datalist id="motifs-annulation">
+                <option value="Météo">
+                <option value="Terrain impraticable">
+                <option value="Terrain indisponible">
+                <option value="Coach indisponible">
+            </datalist>
+        </div>
+        <p class="champ__aide">Une séance annulée ne compte pas dans les statistiques de présence. Aucune notification n'est envoyée.</p>
+        <button class="bouton bouton--bloc" type="submit">Confirmer l'annulation</button>
+    </form>
+{% endblock %}

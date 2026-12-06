@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ titre }} · Coach SCGT{% endblock %}
+
+{% block contenu %}
+    <a class="retour" href="{{ path('app_planning', {categorie: categorie.id}) }}">← Annuler</a>
+    <h1>{{ titre }} <small>{{ categorie.nom }}</small></h1>
+
+    {{ form_start(form, {attr: {class: 'bloc formulaire-grille', novalidate: 'novalidate'}}) }}
+        {{ form_errors(form) }}
+        {{ form_rest(form) }}
+        <button class="bouton bouton--bloc" type="submit">Enregistrer</button>
+    {{ form_end(form) }}
+
+    {% if suppression %}
+        <form method="post" action="{{ path(suppression.route, {categorie: categorie.id, id: suppression.id}) }}"
+              onsubmit="return confirm('{{ suppression.confirmation|e('js') }}')">
+            <input type="hidden" name="_token" value="{{ csrf_token(suppression.jeton) }}">
+            <button class="bouton bouton--danger bouton--bloc" type="submit">Supprimer</button>
+        </form>
+    {% endif %}
+{% endblock %}

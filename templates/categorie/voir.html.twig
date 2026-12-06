@@ -12,6 +12,15 @@
         {% endif %}
     </div>
 
+    {% if is_granted('CATEGORIE_GERER', categorie) %}
+        <a class="tuile tuile--compacte" href="{{ path('app_planning', {categorie: categorie.id}) }}">
+            <div>
+                <div class="tuile__titre">Planning des entraînements</div>
+                <div class="tuile__texte">Créneaux, vacances, séances exceptionnelles</div>
+            </div>
+        </a>
+    {% endif %}
+
     <p class="sous-titre">
         {{ inscriptions|length }} joueur{{ inscriptions|length > 1 ? 's' }}
         {% if categorie.equipes is not empty %} · équipes {{ categorie.equipes|map(e => e.libelle)|join(', ') }}{% endif %}

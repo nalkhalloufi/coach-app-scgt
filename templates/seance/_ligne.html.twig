@@ -1,0 +1,21 @@
+{# Ligne de séance dans une liste : date, catégorie, horaires, état #}
+<li>
+    <a class="ligne-seance{{ seance.annulee ? ' ligne-seance--annulee' }}" href="{{ path('app_seance', {id: seance.id}) }}">
+        <span class="ligne-seance__date">
+            <small>{{ seance.date|format_date(pattern: 'EEE') }}</small>
+            <strong>{{ seance.date|date('d') }}</strong>
+            <small>{{ seance.date|format_date(pattern: 'MMM') }}</small>
+        </span>
+        <span class="ligne-seance__infos">
+            <strong>{{ seance.categorie.nom }}</strong> · {{ seance.heureDebut|date('H:i') }}–{{ seance.heureFin|date('H:i') }}
+            <small>
+                {%- if seance.annulee -%}
+                    Annulée : {{ seance.motifAnnulation }}
+                {%- else -%}
+                    {{ seance.lieu ?? '' }}{{ seance.exceptionnelle ? (seance.lieu ? ' · ' : '') ~ 'Séance exceptionnelle' }}
+                {%- endif -%}
+            </small>
+        </span>
+        {% if badge is defined and badge %}{{ badge|raw }}{% endif %}
+    </a>
+</li>
