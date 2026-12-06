@@ -1,0 +1,41 @@
+{# Thème des formulaires de l'application (hors EasyAdmin, qui a le sien) #}
+{% use 'form_div_layout.html.twig' %}
+
+{% block form_row %}
+    {%- set widget_attr = {} -%}
+    {%- if help is not empty -%}
+        {%- set widget_attr = {attr: {'aria-describedby': id ~ '_help'}} -%}
+    {%- endif -%}
+    <div class="champ{% if 'checkbox' in block_prefixes %} champ--case{% endif %}">
+        {%- if 'checkbox' in block_prefixes -%}
+            {{- form_widget(form, widget_attr) -}}
+            {{- form_label(form) -}}
+        {%- else -%}
+            {{- form_label(form) -}}
+            {{- form_widget(form, widget_attr) -}}
+        {%- endif -%}
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </div>
+{% endblock %}
+
+{% block form_help %}
+    {%- if help is not empty -%}
+        <p id="{{ id }}_help" class="champ__aide">{{ help|trans(help_translation_parameters, translation_domain) }}</p>
+    {%- endif -%}
+{% endblock %}
+
+{% block form_errors %}
+    {%- if errors|length > 0 -%}
+        <ul class="champ__erreur">
+            {%- for error in errors -%}
+                <li>{{ error.message }}</li>
+            {%- endfor -%}
+        </ul>
+    {%- endif -%}
+{% endblock %}
+
+{% block button_widget %}
+    {%- set attr = attr|merge({class: (attr.class|default('bouton'))|trim}) -%}
+    {{- parent() -}}
+{% endblock %}

@@ -1,4 +1,10 @@
-# Symfony (complété automatiquement à la création du projet)
+# Éditeurs / système
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+###> symfony/framework-bundle ###
 /.env.local
 /.env.local.php
 /.env.*.local
@@ -6,9 +12,14 @@
 /public/bundles/
 /var/
 /vendor/
+###< symfony/framework-bundle ###
 
-# Éditeurs / système
-.idea/
-.vscode/
-.DS_Store
-Thumbs.db
+###> symfony/asset-mapper ###
+/public/assets/
+/assets/vendor/
+###< symfony/asset-mapper ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###

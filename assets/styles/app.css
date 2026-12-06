@@ -1,0 +1,183 @@
+/* =============================================================
+   Charte SCGT : jaune, vert, noir. Mobile d'abord.
+   Les coachs utilisent surtout l'application au bord du terrain,
+   sur téléphone : grandes zones tactiles, contraste élevé.
+   ============================================================= */
+
+:root {
+    --scgt-jaune: #F2E232;
+    --scgt-jaune-fonce: #D9C91A;
+    --scgt-vert: #1A7340;
+    --scgt-vert-fonce: #125530;
+    --scgt-vert-clair: #5BB363;
+    --scgt-noir: #000000;
+
+    --fond: #F5F6F3;
+    --surface: #FFFFFF;
+    --texte: #16181A;
+    --texte-doux: #5B6168;
+    --bordure: #DADDD6;
+    --danger: #B3261E;
+    --danger-fond: #FCE8E6;
+    --succes-fond: #E3F3E6;
+
+    --rayon: 12px;
+    --ombre: 0 1px 2px rgb(0 0 0 / .06), 0 2px 8px rgb(0 0 0 / .06);
+    --tactile: 48px; /* hauteur minimale des zones cliquables */
+    --barre-nav: 64px;
+
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--texte);
+    background: var(--fond);
+    -webkit-text-size-adjust: 100%;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; }
+img { max-width: 100%; display: block; }
+a { color: var(--scgt-vert); }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .75rem; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.2rem; }
+
+:focus-visible {
+    outline: 3px solid var(--scgt-jaune);
+    outline-offset: 2px;
+}
+
+/* ---------- En-tête ---------- */
+.entete {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: .75rem;
+    padding: .5rem 1rem;
+    padding-top: max(.5rem, env(safe-area-inset-top));
+    background: var(--scgt-noir);
+    color: #fff;
+    border-bottom: 4px solid var(--scgt-jaune);
+}
+.entete__logo { height: 40px; width: auto; }
+.entete__titre {
+    font-weight: 800; font-size: 1.05rem; letter-spacing: .5px;
+    color: var(--scgt-jaune); text-decoration: none;
+}
+.entete__utilisateur {
+    margin-left: auto;
+    font-size: .875rem; color: #ccc;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ---------- Contenu ---------- */
+.contenu {
+    width: 100%; max-width: 960px;
+    margin: 0 auto;
+    padding: 1rem 1rem calc(var(--barre-nav) + 1.5rem + env(safe-area-inset-bottom));
+}
+
+/* ---------- Navigation : barre en bas sur mobile ---------- */
+.nav {
+    position: fixed; inset: auto 0 0 0; z-index: 10;
+    display: flex;
+    height: calc(var(--barre-nav) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--scgt-noir);
+    border-top: 1px solid #222;
+}
+.nav__lien {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    color: #bbb; text-decoration: none; font-size: .75rem; font-weight: 600;
+    background: none; border: 0; font-family: inherit; cursor: pointer;
+}
+.nav__lien svg { width: 24px; height: 24px; }
+.nav__lien[aria-current="page"] { color: var(--scgt-jaune); }
+.nav form { flex: 1; display: flex; }
+
+/* Sur grand écran : la navigation remonte dans l'en-tête */
+@media (min-width: 768px) {
+    .contenu { padding-bottom: 2rem; padding-top: 1.5rem; }
+    .nav {
+        position: static; height: auto; padding: 0 1rem;
+        border-top: 0; justify-content: center; gap: .5rem;
+        background: var(--scgt-vert-fonce);
+    }
+    .nav__lien, .nav form { flex: 0 0 auto; }
+    .nav__lien { flex-direction: row; gap: .5rem; padding: .75rem 1rem; font-size: .9rem; color: #e6efe9; }
+    .nav__lien svg { width: 20px; height: 20px; }
+    .nav__lien[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--scgt-jaune); }
+}
+
+/* ---------- Cartes de contenu ---------- */
+.bloc {
+    background: var(--surface);
+    border-radius: var(--rayon);
+    box-shadow: var(--ombre);
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+.grille { display: grid; gap: 1rem; }
+@media (min-width: 600px) { .grille { grid-template-columns: repeat(2, 1fr); } }
+
+.tuile {
+    display: flex; align-items: center; gap: 1rem;
+    min-height: 72px; padding: 1rem;
+    background: var(--surface); border-radius: var(--rayon); box-shadow: var(--ombre);
+    border-left: 6px solid var(--scgt-vert);
+    color: var(--texte); text-decoration: none;
+}
+.tuile--bientot { opacity: .6; border-left-color: var(--bordure); }
+.tuile__titre { font-weight: 700; }
+.tuile__texte { font-size: .875rem; color: var(--texte-doux); }
+
+/* ---------- Boutons ---------- */
+.bouton {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: var(--tactile); padding: .75rem 1.25rem;
+    border: 2px solid transparent; border-radius: var(--rayon);
+    font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+    background: var(--scgt-vert); color: #fff;
+}
+.bouton:hover { background: var(--scgt-vert-fonce); }
+.bouton--jaune { background: var(--scgt-jaune); color: var(--scgt-noir); }
+.bouton--jaune:hover { background: var(--scgt-jaune-fonce); }
+.bouton--secondaire { background: transparent; color: var(--scgt-vert); border-color: var(--scgt-vert); }
+.bouton--bloc { width: 100%; }
+
+/* ---------- Formulaires ---------- */
+.champ { margin-bottom: 1rem; }
+.champ label { display: block; font-weight: 600; margin-bottom: .35rem; }
+.champ input[type="text"], .champ input[type="email"], .champ input[type="password"],
+.champ input[type="number"], .champ input[type="date"], .champ input[type="time"],
+.champ select, .champ textarea {
+    width: 100%; min-height: var(--tactile);
+    padding: .6rem .85rem;
+    font: inherit; /* 16px minimum : évite le zoom automatique sur iPhone */
+    color: var(--texte); background: #fff;
+    border: 1px solid var(--bordure); border-radius: 10px;
+}
+.champ input:focus, .champ select:focus, .champ textarea:focus {
+    outline: none; border-color: var(--scgt-vert); box-shadow: 0 0 0 3px rgb(26 115 64 / .2);
+}
+.champ--case { display: flex; align-items: center; gap: .6rem; }
+.champ--case label { margin: 0; font-weight: 500; }
+.champ--case input { width: 22px; height: 22px; accent-color: var(--scgt-vert); }
+.champ__aide { font-size: .85rem; color: var(--texte-doux); margin-top: .25rem; }
+.champ__erreur { color: var(--danger); font-size: .875rem; margin: .25rem 0 0; padding: 0; list-style: none; }
+
+/* ---------- Messages ---------- */
+.alerte { padding: .85rem 1rem; border-radius: var(--rayon); margin-bottom: 1rem; }
+.alerte--erreur { background: var(--danger-fond); color: var(--danger); }
+.alerte--succes { background: var(--succes-fond); color: var(--scgt-vert-fonce); }
+
+/* ---------- Page de connexion ---------- */
+.page-connexion {
+    min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 1.5rem 1rem;
+    background:
+        linear-gradient(180deg, var(--scgt-noir) 0 38%, var(--fond) 38%);
+}
+.page-connexion__logo { height: 110px; width: auto; margin-bottom: .75rem; filter: drop-shadow(0 4px 10px rgb(0 0 0 / .5)); }
+.page-connexion__titre { color: var(--scgt-jaune); font-size: 1.3rem; font-weight: 800; margin-bottom: 1.25rem; text-align: center; }
+.page-connexion .bloc { width: 100%; max-width: 400px; padding: 1.5rem; border-top: 6px solid var(--scgt-jaune); }

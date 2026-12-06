@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#000000">
+        <meta name="robots" content="noindex, nofollow">
+        <title>{% block title %}Coach SCGT{% endblock %}</title>
+        <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+        <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
+        {% block stylesheets %}
+        {% endblock %}
+
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% endblock %}
+
+        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
+        {% if frankenphp_hot_reload %}
+        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
+        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
+        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
+        {% endif %}
+    </head>
+    <body>
+        {% block body %}
+            {% set route = app.request.attributes.get('_route') %}
+            <header class="entete">
+                <a href="{{ path('app_accueil') }}">
+                    <img class="entete__logo" src="{{ asset('images/logo-scgt.png') }}" alt="Logo du SC Gretz-Tournan">
+                </a>
+                <a class="entete__titre" href="{{ path('app_accueil') }}">Coach SCGT</a>
+                {% if app.user %}
+                    <span class="entete__utilisateur">{{ app.user.prenom }}</span>
+                {% endif %}
+            </header>
+
+            {% if app.user %}
+                <nav class="nav" aria-label="Navigation principale">
+                    <a class="nav__lien" href="{{ path('app_accueil') }}" {% if route == 'app_accueil' %}aria-current="page"{% endif %}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+                        Accueil
+                    </a>
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a class="nav__lien" href="{{ path('admin') }}" data-turbo="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+                            Admin
+                        </a>
+                    {% endif %}
+                    <form method="post" action="{{ path('app_deconnexion') }}" data-turbo="false">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
+                        <button class="nav__lien" type="submit">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                            Déconnexion
+                        </button>
+                    </form>
+                </nav>
+            {% endif %}
+
+            <main class="contenu">
+                {% for type, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="alerte alerte--{{ type }}" role="status">{{ message }}</div>
+                    {% endfor %}
+                {% endfor %}
+
+                {% block contenu %}{% endblock %}
+            </main>
+        {% endblock %}
+    </body>
+</html>

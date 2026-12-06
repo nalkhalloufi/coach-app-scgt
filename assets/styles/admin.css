@@ -1,0 +1,19 @@
+/* Couleurs SCGT appliquées à EasyAdmin (variables du thème) */
+:root {
+    --color-primary: #1A7340;
+    --link-color: #1A7340;
+    --link-hover-color: #125530;
+    --button-primary-bg: #1A7340;
+    --button-primary-border-color: #1A7340;
+    --button-primary-hover-bg: #125530;
+    --sidebar-menu-active-item-color: #1A7340;
+}
+.main-header #header-logo a,
+.sidebar .logo,
+#header-logo {
+    color: #000;
+    font-weight: 800;
+}
+.sidebar {
+    border-right: 4px solid #F2E232;
+}

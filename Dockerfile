@@ -24,6 +24,9 @@ RUN install-php-extensions \
 		gd
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
+
+# Le dossier /app appartient à l'utilisateur WSL : on autorise git à y travailler
+RUN git config --global --add safe.directory /app
 ENV PHP_INI_SCAN_DIR=":$PHP_INI_DIR/app.conf.d"
 
 COPY --link frankenphp/conf.d/10-app.ini $PHP_INI_DIR/app.conf.d/
@@ -69,4 +72,5 @@ RUN set -eux; \
 	composer dump-autoload --classmap-authoritative --no-dev; \
 	composer dump-env prod; \
 	composer run-script --no-dev post-install-cmd; \
+	php bin/console asset-map:compile; \
 	chmod +x bin/console; sync;

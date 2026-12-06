@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block contenu %}
+    <h1>Bonjour {{ app.user.prenom }} 👋</h1>
+
+    <div class="grille">
+        <div class="tuile tuile--bientot">
+            <div>
+                <div class="tuile__titre">Présences</div>
+                <div class="tuile__texte">Saisie des présences aux entraînements (étape 2)</div>
+            </div>
+        </div>
+        <div class="tuile tuile--bientot">
+            <div>
+                <div class="tuile__titre">Matchs et convocations</div>
+                <div class="tuile__texte">Composition et lien de convocation (étape 3)</div>
+            </div>
+        </div>
+        <div class="tuile tuile--bientot">
+            <div>
+                <div class="tuile__titre">Joueurs</div>
+                <div class="tuile__texte">Recherche dans tout le club (étape 1)</div>
+            </div>
+        </div>
+        <div class="tuile tuile--bientot">
+            <div>
+                <div class="tuile__titre">Cartes joueurs</div>
+                <div class="tuile__texte">Évaluations et cartes SCGT (étape 5)</div>
+            </div>
+        </div>
+        {% if is_granted('ROLE_ADMIN') %}
+            <a class="tuile" href="{{ path('admin') }}" data-turbo="false">
+                <div>
+                    <div class="tuile__titre">Administration</div>
+                    <div class="tuile__texte">Comptes des coachs et des administrateurs</div>
+                </div>
+            </a>
+        {% endif %}
+    </div>
+{% endblock %}

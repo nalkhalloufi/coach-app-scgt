@@ -2,7 +2,7 @@
 
 Application web de gestion sportive du **Sporting Club Gretz-Tournan** : présences aux entraînements, convocations, cartes joueurs, statistiques.
 
-Stack : **Symfony** · **FrankenPHP** (PHP 8.4 + HTTPS automatique) · **PostgreSQL 17** · Docker.
+Stack : **Symfony 7.4 LTS** · **FrankenPHP** (PHP 8.4 + HTTPS automatique) · **PostgreSQL 17** · Docker.
 
 ## Documentation
 
@@ -31,11 +31,28 @@ docker compose logs -f php
 | Emails capturés (Mailpit) | http://localhost:8025 |
 | PostgreSQL | service `database`, non exposé hors de Docker |
 
+### Premier compte administrateur
+
+```bash
+docker compose exec php bin/console app:creer-utilisateur prenom.nom@exemple.fr Prénom Nom --admin
+```
+
+Le mot de passe est demandé de façon masquée. Sans `--admin`, le compte créé est un simple coach. Les comptes suivants se gèrent ensuite dans l'administration (`/admin`).
+
+### Tests
+
+```bash
+docker compose exec php bin/console doctrine:database:create --env=test --if-not-exists   # une seule fois
+docker compose exec php bin/console doctrine:migrations:migrate -n --env=test
+docker compose exec php bin/phpunit
+```
+
 Commandes utiles :
 
 ```bash
 docker compose exec php bin/console about          # infos Symfony
 docker compose exec php composer require <paquet>  # ajouter une dépendance
+docker compose exec php bin/console make:migration # générer une migration (dossier migrations/)
 docker compose down                                # arrêter
 ```
 
@@ -52,6 +69,12 @@ coach-app/
 ├── compose.yaml          # environnement de développement
 ├── Dockerfile            # cibles frankenphp_dev / frankenphp_prod
 ├── frankenphp/           # Caddyfile, configuration PHP, script de démarrage
+├── assets/               # CSS (charte SCGT) et JS, servis par AssetMapper (sans Node)
+├── config/               # configuration Symfony (security.yaml : rôles et accès)
+├── src/                  # code PHP : entités, contrôleurs, admin EasyAdmin
+├── migrations/           # migrations Doctrine (schéma de la base)
+├── templates/            # gabarits Twig
+├── tests/                # tests PHPUnit
 ├── docs/                 # spécifications, modèle de données, plan, maquettes
 └── logo-scgt/            # logos du club
 ```

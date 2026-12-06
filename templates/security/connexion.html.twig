@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion · Coach SCGT{% endblock %}
+
+{% block body %}
+    <main class="page-connexion">
+        <img class="page-connexion__logo" src="{{ asset('images/logo-scgt.png') }}" alt="Logo du SC Gretz-Tournan">
+        <h1 class="page-connexion__titre">Espace coachs SCGT</h1>
+
+        <div class="bloc">
+            {% if erreur %}
+                <div class="alerte alerte--erreur" role="alert">
+                    {{ erreur.messageKey|trans(erreur.messageData, 'security') }}
+                </div>
+            {% endif %}
+
+            <form method="post" action="{{ path('app_connexion') }}" data-turbo="false">
+                <div class="champ">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" value="{{ dernier_email }}"
+                           autocomplete="email" inputmode="email" autocapitalize="none" required autofocus>
+                </div>
+                <div class="champ">
+                    <label for="password">Mot de passe</label>
+                    <input type="password" id="password" name="password" autocomplete="current-password" required>
+                </div>
+                <div class="champ champ--case">
+                    <input type="checkbox" id="remember_me" name="_remember_me" checked>
+                    <label for="remember_me">Rester connecté sur cet appareil</label>
+                </div>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}" data-controller="csrf-protection">
+
+                <button class="bouton bouton--jaune bouton--bloc" type="submit">Se connecter</button>
+            </form>
+        </div>
+    </main>
+{% endblock %}

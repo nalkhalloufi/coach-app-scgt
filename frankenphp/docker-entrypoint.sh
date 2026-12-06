@@ -13,8 +13,14 @@ if [ "$1" = 'frankenphp' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ]; then
 		cd -
 		rm -Rf tmp/
 
-		composer require "php:>=8.4" runtime/frankenphp-symfony
-		composer config --json extra.symfony.docker 'true'
+		rm -f LICENSE
+
+		# Symfony >= 7.4 gère FrankenPHP nativement (symfony/runtime) : pas de paquet supplémentaire
+		composer require "php:>=8.4" --no-update
+		# Les services Docker sont gérés à la main dans compose.yaml :
+		# on empêche les recettes Symfony d'y ajouter les leurs (doublons database/mailer)
+		composer config --json extra.symfony.docker 'false'
+		composer install --prefer-dist --no-progress --no-interaction
 
 		# Rendre les fichiers générés modifiables par l'utilisateur de l'hôte (WSL)
 		chown -R "${HOST_UID:-1000}:${HOST_GID:-1000}" . || true
