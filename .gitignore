@@ -23,3 +23,6 @@ Thumbs.db
 /phpunit.xml
 /.phpunit.cache/
 ###< phpunit/phpunit ###
+
+# Secrets de production (serveur uniquement)
+/.env.prod

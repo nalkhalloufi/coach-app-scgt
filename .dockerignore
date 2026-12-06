@@ -13,3 +13,6 @@ vendor/
 compose*.yaml
 Dockerfile
 .dockerignore
+.env.prod
+.env.local
+deploiement/
