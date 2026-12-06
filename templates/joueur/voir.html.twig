@@ -38,6 +38,42 @@
         {% endif %}
     </div>
 
+    {% if saison %}
+        <div class="bloc">
+            <h2>Assiduité <small>{{ saison.libelle }}</small></h2>
+            {% if bilan.seances == 0 %}
+                <p class="sous-titre">Aucune présence saisie cette saison.</p>
+            {% else %}
+                <div class="assiduite">
+                    <div class="assiduite__case"><strong>{{ bilan.taux }} %</strong><span>de présence</span></div>
+                    <div class="assiduite__case assiduite__case--present"><strong>{{ bilan.presents }}</strong><span>présent{{ bilan.presents > 1 ? 's' }}</span></div>
+                    <div class="assiduite__case assiduite__case--absent"><strong>{{ bilan.absents }}</strong><span>absent{{ bilan.absents > 1 ? 's' }}</span></div>
+                    <div class="assiduite__case assiduite__case--justifie"><strong>{{ bilan.justifies }}</strong><span>justifié{{ bilan.justifies > 1 ? 's' }}</span></div>
+                </div>
+                <p class="sous-titre">Sur {{ bilan.seances }} séance{{ bilan.seances > 1 ? 's' }} saisie{{ bilan.seances > 1 ? 's' }} (hors séances annulées).</p>
+
+                <h3>Absences</h3>
+                <ul class="liste-absences">
+                    {% for presence in absences %}
+                        {% set seance = presence.seance %}
+                        <li class="absence absence--{{ presence.statut.value|lower }}">
+                            <span class="absence__lettre">{{ presence.statut.lettre }}</span>
+                            <span class="absence__date">
+                                <a href="{{ path('app_seance', {id: seance.id}) }}">{{ seance.date|format_date(pattern: 'EEE d MMM')|capitalize }}</a>
+                                {% if inscription is null or seance.categorie != inscription.categorie %}<small>{{ seance.categorie.nom }}</small>{% endif %}
+                            </span>
+                            <span class="absence__motif">
+                                {{ presence.statut.libelle }}{{ presence.motif ? ' · ' ~ presence.motif.libelle }}
+                            </span>
+                        </li>
+                    {% else %}
+                        <li class="liste-joueurs__vide">Aucune absence 👍</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    {% endif %}
+
     {% set anciennes = joueur.inscriptions|filter(i => i != inscription) %}
     {% if anciennes is not empty %}
         <div class="bloc">

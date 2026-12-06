@@ -166,6 +166,20 @@ class Seance
         return $this->date->setTime((int) $this->heureDebut->format('H'), (int) $this->heureDebut->format('i'));
     }
 
+    public function getFin(): ?\DateTimeImmutable
+    {
+        if (!$this->date || !$this->heureFin) {
+            return null;
+        }
+
+        return $this->date->setTime((int) $this->heureFin->format('H'), (int) $this->heureFin->format('i'));
+    }
+
+    public function isEnCours(\DateTimeImmutable $maintenant): bool
+    {
+        return !$this->isAnnulee() && $this->getDebut() <= $maintenant && $maintenant < $this->getFin();
+    }
+
     public function getLieu(): ?string
     {
         return $this->lieu;

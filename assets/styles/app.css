@@ -87,8 +87,9 @@ h2 { font-size: 1.2rem; }
 .nav__lien {
     flex: 1;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    color: #bbb; text-decoration: none; font-size: .75rem; font-weight: 600;
+    color: #bbb; text-decoration: none; font-size: .7rem; font-weight: 600;
     background: none; border: 0; font-family: inherit; cursor: pointer;
+    min-width: 0; padding: 0 2px; white-space: nowrap;
 }
 .nav__lien svg { width: 24px; height: 24px; }
 .nav__lien[aria-current="page"] { color: var(--scgt-jaune); }
@@ -314,6 +315,7 @@ h1 small, h2 small { font-size: .8rem; font-weight: 600; color: var(--texte-doux
 .presence__motif select { width: 100%; min-height: 40px; font: inherit; padding: .3rem .6rem; border: 1px solid var(--bordure); border-radius: 8px; background: #fff; }
 .presence__retirer { background: none; border: 0; color: var(--danger); font: inherit; font-size: .8rem; padding: .25rem 0 0; cursor: pointer; }
 .presence:has(input[value="ABSENT"]:checked) { background: #FDF3F2; }
+.presence:has(input[value="JUSTIFIE"]:checked) { background: #FFFBE0; }
 
 .barre-enregistrer {
     position: sticky; bottom: calc(var(--barre-nav) + env(safe-area-inset-bottom) + .5rem); z-index: 6;
@@ -330,3 +332,52 @@ h1 small, h2 small { font-size: .8rem; font-weight: 600; color: var(--texte-doux
 .tuile--compacte { min-height: 56px; margin-bottom: 1rem; border-left-color: var(--scgt-jaune); }
 .tuile--alerte { margin-bottom: 1rem; border-left-color: var(--danger); }
 .tuile--alerte .tuile__icone { background: var(--danger); color: #fff; }
+
+/* ---------- Répartition dans les équipes ---------- */
+.compteurs-equipes { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .75rem; }
+.choix-equipe input:checked + label { background: var(--scgt-vert); color: #fff; }
+.choix-equipe input[value=""]:checked + label { background: var(--bordure); color: var(--texte); }
+
+/* ---------- Bascule Mes catégories / Tout le club (admins) ---------- */
+.bascule-vue { display: inline-flex; margin: 0 0 1rem; border: 1px solid var(--bordure); border-radius: 999px; overflow: hidden; background: #fff; }
+.bascule-vue a { padding: .45rem 1rem; font-size: .875rem; font-weight: 600; color: var(--texte-doux); text-decoration: none; }
+.bascule-vue a[aria-current="page"] { background: var(--scgt-noir); color: var(--scgt-jaune); }
+
+/* ---------- Prochaine séance (en tête de l'onglet Séances) ---------- */
+.prochaine-seance {
+    margin-bottom: 1.5rem; padding: 1rem;
+    border-radius: var(--rayon); box-shadow: var(--ombre);
+    background: var(--scgt-noir); color: #fff;
+    border-left: 6px solid var(--scgt-jaune);
+}
+.prochaine-seance h2 { margin: 0 0 .25rem; color: #fff; }
+.prochaine-seance__etiquette { margin: 0 0 .25rem; font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--scgt-jaune); }
+.prochaine-seance__infos { margin: 0 0 1rem; color: #ccc; }
+.prochaine-seance--en-cours { border-left-color: var(--scgt-vert-clair); }
+.prochaine-seance--en-cours .prochaine-seance__etiquette { color: var(--scgt-vert-clair); }
+
+/* ---------- Assiduité (fiche joueur) ---------- */
+.assiduite { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; margin-bottom: .5rem; }
+.assiduite__case { display: flex; flex-direction: column; align-items: center; padding: .5rem .25rem; border-radius: 10px; background: #F4F4F4; text-align: center; }
+.assiduite__case strong { font-size: 1.25rem; line-height: 1.2; }
+.assiduite__case span { font-size: .75rem; color: var(--texte-doux); }
+.assiduite__case--present { background: #E8F3EC; }
+.assiduite__case--present strong { color: var(--scgt-vert); }
+.assiduite__case--absent { background: #FDF3F2; }
+.assiduite__case--absent strong { color: var(--danger); }
+.assiduite__case--justifie { background: #FFFBE0; }
+.liste-absences { list-style: none; margin: 0; padding: 0; }
+.absence { display: flex; align-items: center; gap: .6rem; padding: .5rem 0; border-top: 1px solid var(--bordure); }
+.absence:first-child { border-top: 0; }
+.absence__lettre { display: grid; place-items: center; flex: 0 0 32px; height: 32px; border-radius: 8px; font-weight: 800; }
+.absence--absent .absence__lettre { background: var(--danger); color: #fff; }
+.absence--justifie .absence__lettre { background: var(--scgt-jaune); color: var(--scgt-noir); }
+.absence__date { flex: 0 0 auto; min-width: 7.5rem; }
+.absence__date small { display: block; font-size: .75rem; color: var(--texte-doux); }
+.absence__motif { flex: 1; color: var(--texte-doux); font-size: .9rem; }
+
+/* ---------- Page Catégories ---------- */
+.carte-categorie { padding: .75rem; }
+.carte-categorie__entete { display: flex; align-items: center; gap: .75rem; color: inherit; text-decoration: none; }
+.carte-categorie__actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: .4rem; margin-top: .75rem; }
+.carte-categorie__actions .bouton { padding-inline: .5rem; }

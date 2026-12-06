@@ -1,0 +1,8 @@
+{# Bascule « Mes catégories / Tout le club », réservée aux admins #}
+{% if is_granted('ROLE_ADMIN') %}
+    {% set route = app.request.attributes.get('_route') %}
+    <nav class="bascule-vue" aria-label="Catégories affichées">
+        <a href="{{ path(route, {vue: 'moi'}) }}" {% if not tout_le_club %}aria-current="page"{% endif %}>Mes catégories</a>
+        <a href="{{ path(route, {vue: 'club'}) }}" {% if tout_le_club %}aria-current="page"{% endif %}>Tout le club</a>
+    </nav>
+{% endif %}

@@ -41,16 +41,33 @@ Le mot de passe est demandé de façon masquée. Sans `--admin`, le compte cré�
 
 ### Import des licenciés (Footclubs)
 
-Dans Footclubs, exportez la « Liste licences » d'une catégorie en PDF, puis :
+1. Dans Footclubs, exportez la **« Liste licences »** d'une catégorie en **PDF**.
+2. Lancez l'import depuis le dossier du projet. Sous WSL, le dossier Téléchargements de Windows est dans `/mnt/c/Users/<utilisateur Windows>/Downloads` :
 
 ```bash
-# Simulation : affiche ce qui serait créé ou mis à jour, sans rien enregistrer
-docker compose exec -T php bin/console app:importer-licences - < "/chemin/LICENCES U13.pdf"
-# Import réel
-docker compose exec -T php bin/console app:importer-licences - --confirmer < "/chemin/LICENCES U13.pdf"
+# 1) Simulation : affiche ce qui serait créé ou mis à jour, sans rien enregistrer
+docker compose exec -T php bin/console app:importer-licences - < "/mnt/c/Users/<utilisateur Windows>/Downloads/LICENCES U13 (51).pdf"
+
+# 2) Import réel, après avoir vérifié le tableau
+docker compose exec -T php bin/console app:importer-licences - --confirmer < "/mnt/c/Users/<utilisateur Windows>/Downloads/LICENCES U13 (51).pdf"
 ```
 
-Les joueurs sont reconnus par leur numéro de licence (sinon nom + prénom + date de naissance) : on peut réimporter sans créer de doublons. Ils sont inscrits pour la saison en cours dans la catégorie de leur année de naissance ; un joueur déjà inscrit garde sa catégorie et son équipe. Les photos ne sont pas importées (consentement parental). Le PDF reste sur votre poste : il ne doit pas être ajouté au dépôt Git.
+- Le `-` et le `<` envoient le fichier au conteneur : pas besoin de le copier dans le projet.
+- Les guillemets sont nécessaires à cause des espaces et des parenthèses dans le nom du fichier.
+- Une **saison en cours** doit exister, avec ses catégories et leurs années de naissance.
+
+Les joueurs sont reconnus par leur numéro de licence (sinon nom + prénom + date de naissance) : on peut réimporter le même fichier, ou un export plus récent, sans créer de doublons. Ils sont inscrits pour la saison en cours dans la catégorie de leur année de naissance ; un joueur déjà inscrit garde sa catégorie et son équipe. Les photos ne sont pas importées (consentement parental). Le PDF reste sur votre poste : il ne doit pas être ajouté au dépôt Git.
+
+### Base locale : démonstration + vrais U13
+
+Pour repartir des données de démonstration en remplaçant les U13 fictifs par les vrais (et créer l'équipe U13C) :
+
+```bash
+docker compose exec php bin/console doctrine:fixtures:load -n
+docker compose exec php bin/console dbal:run-sql "DELETE FROM joueur WHERE id IN (SELECT i.joueur_id FROM inscription_saison i JOIN categorie c ON c.id = i.categorie_id JOIN saison s ON s.id = c.saison_id WHERE s.active AND c.nom = 'U13')"
+docker compose exec php bin/console dbal:run-sql "INSERT INTO equipe (nom, categorie_id) SELECT 'C', c.id FROM categorie c JOIN saison s ON s.id = c.saison_id WHERE s.active AND c.nom = 'U13'"
+docker compose exec -T php bin/console app:importer-licences - --confirmer < "/mnt/c/Users/<utilisateur Windows>/Downloads/LICENCES U13 (51).pdf"
+```
 
 ### Données de démonstration
 

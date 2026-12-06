@@ -7,6 +7,7 @@ use App\Entity\Joueur;
 use App\Entity\Utilisateur;
 use App\Form\InscriptionJoueurType;
 use App\Repository\CategorieRepository;
+use App\Repository\PresenceRepository;
 use App\Security\Voter\CategorieVoter;
 use App\Security\Voter\JoueurVoter;
 use App\Service\SaisonCourante;
@@ -40,13 +41,17 @@ final class JoueurController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_joueur', requirements: ['id' => '\d+'])]
-    public function voir(Joueur $joueur): Response
+    public function voir(Joueur $joueur, PresenceRepository $presences): Response
     {
         $saison = $this->saisonCourante->get();
+        $liste = $saison ? $presences->findParJoueur($joueur, $saison) : [];
 
         return $this->render('joueur/voir.html.twig', [
             'joueur' => $joueur,
             'inscription' => $saison ? $joueur->getInscription($saison) : null,
+            'saison' => $saison,
+            'bilan' => PresenceRepository::bilan($liste),
+            'absences' => array_values(array_filter($liste, static fn ($p) => 'PRESENT' !== $p->getStatut()->value)),
         ]);
     }
 

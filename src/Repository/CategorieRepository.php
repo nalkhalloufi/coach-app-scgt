@@ -20,17 +20,19 @@ class CategorieRepository extends ServiceEntityRepository
     }
 
     /**
-     * Catégories de la saison que l'utilisateur peut gérer : toutes pour un admin,
-     * celles de ses affectations pour un coach.
+     * Catégories de la saison de l'utilisateur.
+     *
+     * @param bool|null $toutLeClub toutes les catégories (admins uniquement) ; null = toutes pour un admin,
+     *                              ce qui convient aux formulaires. false = celles de ses affectations, même pour un admin.
      */
-    public function qbGerees(Utilisateur $utilisateur, Saison $saison): QueryBuilder
+    public function qbGerees(Utilisateur $utilisateur, Saison $saison, ?bool $toutLeClub = null): QueryBuilder
     {
         $qb = $this->createQueryBuilder('c')
             ->where('c.saison = :saison')
             ->setParameter('saison', $saison)
             ->orderBy('c.nom', 'ASC');
 
-        if (!$utilisateur->isAdmin()) {
+        if (!$utilisateur->isAdmin() || false === $toutLeClub) {
             $qb->andWhere('EXISTS (SELECT 1 FROM App\Entity\AffectationCoach a WHERE a.categorie = c AND a.utilisateur = :utilisateur)')
                 ->setParameter('utilisateur', $utilisateur);
         }
@@ -39,9 +41,9 @@ class CategorieRepository extends ServiceEntityRepository
     }
 
     /** @return list<Categorie> */
-    public function findGerees(Utilisateur $utilisateur, Saison $saison): array
+    public function findGerees(Utilisateur $utilisateur, Saison $saison, ?bool $toutLeClub = null): array
     {
-        return $this->qbGerees($utilisateur, $saison)->getQuery()->getResult();
+        return $this->qbGerees($utilisateur, $saison, $toutLeClub)->getQuery()->getResult();
     }
 
     /** @return list<Categorie> */

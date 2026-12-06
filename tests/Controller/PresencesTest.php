@@ -13,12 +13,15 @@ use App\Enum\StatutPresence;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 /**
  * Planning et présences, sur les données de démonstration.
  */
 final class PresencesTest extends WebTestCase
 {
+    use ClockSensitiveTrait;
+
     private KernelBrowser $client;
     private EntityManagerInterface $em;
 
@@ -75,8 +78,96 @@ final class PresencesTest extends WebTestCase
         $this->client->submit($crawler->filter('form[data-controller="presences"]')->form());
 
         $crawler = $this->client->request('GET', '/seances');
-        $aCompleter = $crawler->filter('h2')->first()->nextAll()->filter('ul')->first();
+        $aCompleter = $crawler->filter('h2')->reduce(static fn ($h) => str_starts_with($h->text(), 'À compléter'))->nextAll()->filter('ul')->first();
         self::assertCount(0, $aCompleter->filter('a[href="/seances/'.$seance->getId().'"]'));
+    }
+
+    public function testLaProchaineSeanceEstEnTete(): void
+    {
+        $this->connecter('coach.u14@scgt.test');
+        $crawler = $this->client->request('GET', '/seances');
+
+        $enTete = $crawler->filter('.prochaine-seance');
+        self::assertCount(1, $enTete);
+        self::assertCount(1, $crawler->filter('h2')->reduce(static fn ($h) => str_starts_with($h->text(), 'À venir'))->first()->previousAll()->filter('.prochaine-seance'), 'avant la liste « À venir »');
+        $lien = $enTete->filter('a')->attr('href');
+
+        // C'est la plus proche des séances à venir non annulées, et elle n'est pas répétée dans la liste
+        $prochaine = $this->em->getRepository(Seance::class)->createQueryBuilder('s')
+            ->where('s.categorie = :categorie')
+            ->andWhere("s.statut = 'PREVUE'")
+            ->andWhere('s.date > CURRENT_DATE()')
+            ->setParameter('categorie', $this->categorie('U14'))
+            ->orderBy('s.date', 'ASC')
+            ->addOrderBy('s.heureDebut', 'ASC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getSingleResult();
+        if ($prochaine->getDate()->format('Y-m-d') > date('Y-m-d')) {
+            self::assertSame('/seances/'.$prochaine->getId(), $lien);
+        }
+        self::assertCount(1, $crawler->filter('a[href="'.$lien.'"]'));
+    }
+
+    public function testLaSeanceEnCoursResteEnTeteJusquALaFinMemeApresLAppel(): void
+    {
+        $this->connecter('coach.u14@scgt.test');
+        $seance = $this->em->getRepository(Seance::class)->createQueryBuilder('s')
+            ->where('s.categorie = :categorie')
+            ->andWhere("s.statut = 'PREVUE'")
+            ->andWhere('s.date > CURRENT_DATE()')
+            ->setParameter('categorie', $this->categorie('U14'))
+            ->orderBy('s.date', 'ASC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getSingleResult();
+        $debut = $seance->getDebut();
+
+        // 30 minutes après le début : séance en cours, appel pas encore fait
+        self::mockTime($debut->modify('+30 minutes')->format('Y-m-d H:i'));
+        $crawler = $this->client->request('GET', '/seances');
+        self::assertSelectorTextContains('.prochaine-seance', 'En cours');
+        self::assertSame('/seances/'.$seance->getId(), $crawler->filter('.prochaine-seance a')->attr('href'));
+
+        // L'appel est fait : la séance reste en tête
+        $crawler = $this->client->request('GET', '/seances/'.$seance->getId());
+        $this->client->submit($crawler->filter('form[data-controller="presences"]')->form());
+        $crawler = $this->client->request('GET', '/seances');
+        self::assertSame('/seances/'.$seance->getId(), $crawler->filter('.prochaine-seance a')->attr('href'));
+        self::assertSelectorTextContains('.prochaine-seance', 'Modifier les présences');
+        self::assertCount(1, $crawler->filter('a[href="/seances/'.$seance->getId().'"]'), 'pas répétée dans les listes');
+        $crawler = $this->client->request('GET', '/');
+        self::assertSame('/seances/'.$seance->getId(), $crawler->filter('.prochaine-seance a')->attr('href'), 'même séance en tête de l\'accueil');
+        self::assertSelectorTextContains('.prochaine-seance', 'En cours');
+
+        // Après l'heure de fin : place à la séance suivante
+        self::mockTime($seance->getFin()->modify('+1 minute')->format('Y-m-d H:i'));
+        $crawler = $this->client->request('GET', '/seances');
+        self::assertNotSame('/seances/'.$seance->getId(), $crawler->filter('.prochaine-seance a')->attr('href'));
+        self::assertSelectorTextContains('.prochaine-seance', 'Prochaine séance');
+        $crawler = $this->client->request('GET', '/');
+        self::assertNotSame('/seances/'.$seance->getId(), $crawler->filter('.prochaine-seance a')->attr('href'));
+    }
+
+    public function testLaFicheJoueurMontreSesAbsences(): void
+    {
+        $this->connecter('coach.u14@scgt.test');
+        $absence = $this->em->getRepository(\App\Entity\Presence::class)->createQueryBuilder('p')
+            ->join('p.seance', 's')
+            ->where("p.statut = 'JUSTIFIE'")
+            ->andWhere("s.statut = 'PREVUE'")
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getSingleResult();
+        $joueur = $absence->getJoueur();
+
+        $crawler = $this->client->request('GET', '/joueurs/'.$joueur->getId());
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('.assiduite');
+        self::assertGreaterThan(0, $crawler->filter('.absence--justifie')->count());
+        self::assertCount(1, $crawler->filter('.liste-absences a[href="/seances/'.$absence->getSeance()->getId().'"]'));
+        self::assertCount(0, $crawler->filter('.absence--present'), 'les présences ne sont pas listées');
     }
 
     public function testUnCoachNeSaisitPasLesPresencesDUneAutreCategorie(): void

@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Catégories · Coach SCGT{% endblock %}
+
+{% block contenu %}
+    <h1>Catégories <small>{{ saison.libelle }}</small></h1>
+
+    {% macro equipes(categorie) %}
+        {%- set libelles = categorie.equipes|map(e => e.libelle) -%}
+        {{ libelles is empty ? 'Aucune équipe' : 'Équipes ' ~ libelles|join(', ') }}
+    {% endmacro %}
+
+    {% if miennes is not empty %}
+        <h2>Mes catégories</h2>
+        {% for categorie in miennes %}
+            <div class="bloc carte-categorie">
+                <a class="carte-categorie__entete" href="{{ path('app_categorie', {id: categorie.id}) }}">
+                    <span class="tuile__icone" aria-hidden="true">{{ categorie.nom }}</span>
+                    <div>
+                        <div class="tuile__titre">{{ effectifs[categorie.id] ?? 0 }} joueurs</div>
+                        <div class="tuile__texte">{{ _self.equipes(categorie) }}</div>
+                    </div>
+                </a>
+                <div class="carte-categorie__actions">
+                    <a class="bouton bouton--secondaire" href="{{ path('app_categorie', {id: categorie.id}) }}">Effectif</a>
+                    <a class="bouton bouton--secondaire" href="{{ path('app_planning', {categorie: categorie.id}) }}">Planning</a>
+                    {% if categorie.equipes is not empty %}
+                        <a class="bouton bouton--secondaire" href="{{ path('app_categorie_equipes', {id: categorie.id}) }}">Répartir</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if autres is not empty %}
+        <h2>{{ miennes is empty ? 'Catégories du club' : 'Autres catégories du club' }}</h2>
+        <div class="grille">
+            {% for categorie in autres %}
+                <a class="tuile" href="{{ path('app_categorie', {id: categorie.id}) }}">
+                    <span class="tuile__icone" aria-hidden="true">{{ categorie.nom }}</span>
+                    <div>
+                        <div class="tuile__titre">{{ effectifs[categorie.id] ?? 0 }} joueurs</div>
+                        <div class="tuile__texte">{{ _self.equipes(categorie) }}</div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

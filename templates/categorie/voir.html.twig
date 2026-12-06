@@ -19,6 +19,14 @@
                 <div class="tuile__texte">Créneaux, vacances, séances exceptionnelles</div>
             </div>
         </a>
+        {% if categorie.equipes is not empty %}
+            <a class="tuile tuile--compacte" href="{{ path('app_categorie_equipes', {id: categorie.id}) }}">
+                <div>
+                    <div class="tuile__titre">Répartir dans les équipes</div>
+                    <div class="tuile__texte">Équipe habituelle de chaque joueur ({{ categorie.equipes|map(e => e.libelle)|join(', ') }})</div>
+                </div>
+            </a>
+        {% endif %}
     {% endif %}
 
     <p class="sous-titre">

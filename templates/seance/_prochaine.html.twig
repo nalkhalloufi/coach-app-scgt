@@ -1,0 +1,13 @@
+{# Séance en cours (jusqu'à son heure de fin) ou prochaine séance #}
+{% if prochaine %}
+    <section class="prochaine-seance{{ en_cours ? ' prochaine-seance--en-cours' }}">
+        <p class="prochaine-seance__etiquette">{{ en_cours ? 'En cours' : 'Prochaine séance' }}</p>
+        <h2>{{ prochaine.categorie.nom }} · {{ prochaine.date|format_date(pattern: 'EEEE d MMMM')|capitalize }}</h2>
+        <p class="prochaine-seance__infos">
+            {{ prochaine.heureDebut|date('H:i') }}–{{ prochaine.heureFin|date('H:i') }}{{ prochaine.lieu ? ' · ' ~ prochaine.lieu }}{{ prochaine.exceptionnelle ? ' · Séance exceptionnelle' }}
+        </p>
+        <a class="bouton bouton--jaune bouton--bloc" href="{{ path('app_seance', {id: prochaine.id}) }}">
+            {{ prochaine.saisie ? 'Modifier les présences' : 'Faire l\'appel' }}
+        </a>
+    </section>
+{% endif %}

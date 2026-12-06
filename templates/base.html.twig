@@ -37,13 +37,17 @@
 
             {% if app.user %}
                 <nav class="nav" aria-label="Navigation principale">
-                    <a class="nav__lien" href="{{ path('app_accueil') }}" {% if route in ['app_accueil', 'app_categorie'] or route starts with 'app_planning' or route starts with 'app_creneau' or route starts with 'app_periode' %}aria-current="page"{% endif %}>
+                    <a class="nav__lien" href="{{ path('app_accueil') }}" {% if route == 'app_accueil' %}aria-current="page"{% endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
                         Accueil
                     </a>
                     <a class="nav__lien" href="{{ path('app_seances') }}" {% if route starts with 'app_seance' %}aria-current="page"{% endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15l2.5 2.5L16 13"/></svg>
                         Séances
+                    </a>
+                    <a class="nav__lien" href="{{ path('app_categories') }}" {% if route starts with 'app_categorie' or route starts with 'app_planning' or route starts with 'app_creneau' or route starts with 'app_periode' %}aria-current="page"{% endif %}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l3 3-3 3-3-3z"/><path d="M5 5h3v3H5zM16 5h3v3h-3z"/><rect x="3" y="13" width="7" height="8" rx="1"/><rect x="14" y="13" width="7" height="8" rx="1"/></svg>
+                        Catégories
                     </a>
                     <a class="nav__lien" href="{{ path('app_joueurs') }}" {% if route starts with 'app_joueur' %}aria-current="page"{% endif %}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6"/></svg>

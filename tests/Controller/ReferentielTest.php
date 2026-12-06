@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller;
 
+use App\Entity\AffectationCoach;
 use App\Entity\Categorie;
 use App\Entity\InscriptionSaison;
 use App\Entity\Joueur;
@@ -45,6 +46,50 @@ final class ReferentielTest extends WebTestCase
         $crawler = $this->client->request('GET', '/');
 
         self::assertCount(4, $crawler->filter('a.tuile[href^="/categories/"]'));
+    }
+
+    public function testUnAdminCoachVoitSesCategoriesPuisToutLeClubSurDemande(): void
+    {
+        $admin = $this->em->getRepository(Utilisateur::class)->findOneBy(['email' => 'admin@scgt.test']);
+        $admin->addAffectation((new AffectationCoach())->setCategorie($this->categorie('U13')));
+        $this->em->flush();
+        $this->client->loginUser($admin);
+
+        $crawler = $this->client->request('GET', '/');
+        self::assertCount(1, $crawler->filter('a.tuile[href^="/categories/"]'), 'par défaut : ses catégories');
+        self::assertSelectorTextContains('.bascule-vue [aria-current]', 'Mes catégories');
+
+        $crawler = $this->client->request('GET', '/?vue=club');
+        self::assertCount(4, $crawler->filter('a.tuile[href^="/categories/"]'));
+
+        $crawler = $this->client->request('GET', '/seances');
+        $categories = array_unique($crawler->filter('.ligne-seance__infos strong')->each(static fn ($n) => $n->text()));
+        self::assertSame(['U13'], array_values($categories));
+
+        $crawler = $this->client->request('GET', '/seances?vue=club');
+        self::assertGreaterThan(1, \count(array_unique($crawler->filter('.ligne-seance__infos strong')->each(static fn ($n) => $n->text()))));
+    }
+
+    public function testLaPageCategoriesMontreLesMiennesPuisLesAutres(): void
+    {
+        $this->connecter('coach.u14@scgt.test');
+        $crawler = $this->client->request('GET', '/categories');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('nav a[href="/categories"][aria-current="page"]');
+        self::assertCount(1, $crawler->filter('.carte-categorie'));
+        self::assertSelectorTextContains('.carte-categorie', 'U14');
+        self::assertCount(1, $crawler->filter('.carte-categorie a[href$="/planning"]'));
+        self::assertCount(3, $crawler->filter('.grille a.tuile'), 'U11, U12, U13 en consultation');
+    }
+
+    public function testUnCoachNePeutPasAfficherToutLeClub(): void
+    {
+        $this->connecter('coach.u14@scgt.test');
+        $crawler = $this->client->request('GET', '/?vue=club');
+
+        self::assertCount(1, $crawler->filter('a.tuile[href^="/categories/"]'));
+        self::assertSelectorNotExists('.bascule-vue');
     }
 
     public function testLEffectifDUneCategorieEstTrieParPrenom(): void
@@ -199,6 +244,42 @@ final class ReferentielTest extends WebTestCase
         $this->client->request('POST', $formulaire->getUri(), $valeurs);
         self::assertResponseStatusCodeSame(422);
         self::assertStringContainsString('déjà inscrit pour la saison 2025-2026', $this->client->getResponse()->getContent());
+    }
+
+    public function testRepartitionRapideDansLesEquipes(): void
+    {
+        $this->connecter('adjoint.u13@scgt.test');
+        $u13 = $this->categorie('U13');
+        [$equipeA, $equipeB] = $u13->getEquipes()->toArray();
+        $u14 = $this->categorie('U14');
+        $inscriptions = $this->em->getRepository(InscriptionSaison::class)->findBy(['categorie' => $u13], ['id' => 'ASC']);
+        $equipeAvant = $inscriptions[2]->getEquipeHabituelle()?->getId();
+
+        $crawler = $this->client->request('GET', '/categories/'.$u13->getId().'/equipes');
+        self::assertResponseIsSuccessful();
+        self::assertCount(24, $crawler->filter('.presence'));
+
+        $formulaire = $crawler->filter('form[data-controller="repartition"]')->form();
+        $formulaire['equipes['.$inscriptions[0]->getId().']']->select((string) $equipeB->getId());
+        $formulaire['equipes['.$inscriptions[1]->getId().']']->select('');
+        $valeurs = $formulaire->getPhpValues();
+        $valeurs['equipes'][$inscriptions[2]->getId()] = (string) $u14->getEquipes()->first()->getId(); // équipe d'une autre catégorie
+        $this->client->request('POST', $formulaire->getUri(), $valeurs);
+        self::assertResponseRedirects('/categories/'.$u13->getId());
+
+        $this->em->clear();
+        $relire = fn (InscriptionSaison $i) => $this->em->find(InscriptionSaison::class, $i->getId())->getEquipeHabituelle()?->getId();
+        self::assertSame($equipeB->getId(), $relire($inscriptions[0]));
+        self::assertNull($relire($inscriptions[1]));
+        self::assertSame($equipeAvant, $relire($inscriptions[2]), 'une équipe d\'une autre catégorie est ignorée');
+    }
+
+    public function testLaRepartitionEstReserveeAuxCoachsDeLaCategorie(): void
+    {
+        $this->connecter('coach.u14@scgt.test');
+        $this->client->request('GET', '/categories/'.$this->categorie('U13')->getId().'/equipes');
+
+        self::assertResponseStatusCodeSame(403);
     }
 
     private function connecter(string $email): Utilisateur

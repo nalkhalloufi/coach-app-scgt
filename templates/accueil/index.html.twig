@@ -2,27 +2,27 @@
 
 {% block contenu %}
     <h1>Bonjour {{ app.user.prenom }}</h1>
+    {% if saison %}{{ include('_vue.html.twig') }}{% endif %}
 
     {% if not saison %}
         <div class="bloc">
             <p>Aucune saison n'est en cours.{% if is_granted('ROLE_ADMIN') %} <a href="{{ path('admin_saison_index') }}" data-turbo="false">Créer ou activer une saison</a>.{% else %} Un administrateur doit l'activer.{% endif %}</p>
         </div>
     {% else %}
+        {{ include('seance/_prochaine.html.twig') }}
+
         {% if a_completer is not empty %}
-            <a class="tuile tuile--alerte" href="{{ path('app_seance', {id: (a_completer|first).id}) }}">
+            <a class="tuile tuile--alerte tuile--compacte" href="{{ path('app_seances') }}">
                 <span class="tuile__icone" aria-hidden="true">{{ a_completer|length }}</span>
                 <div>
-                    <div class="tuile__titre">Présences à saisir</div>
-                    <div class="tuile__texte">
-                        {% set derniere = a_completer|first %}
-                        Dernière : {{ derniere.categorie.nom }}, {{ derniere.date|format_date(pattern: 'EEEE d MMMM') }}
-                    </div>
+                    <div class="tuile__titre">Séance{{ a_completer|length > 1 ? 's' }} passée{{ a_completer|length > 1 ? 's' }} sans appel</div>
+                    <div class="tuile__texte">À compléter dans l'onglet Séances</div>
                 </div>
             </a>
         {% endif %}
 
         {% if prochaines is not empty %}
-            <h2>Prochains entraînements</h2>
+            <h2>Ensuite</h2>
             <ul class="liste-seances">
                 {% for seance in prochaines %}
                     {{ include('seance/_ligne.html.twig', {badge: null}) }}
@@ -30,7 +30,7 @@
             </ul>
         {% endif %}
 
-        <h2>{{ is_granted('ROLE_ADMIN') ? 'Catégories' : 'Mes catégories' }} <small>{{ saison.libelle }}</small></h2>
+        <h2>{{ tout_le_club ? 'Catégories du club' : 'Mes catégories' }} <small>{{ saison.libelle }}</small></h2>
 
         <div class="grille">
             {% for categorie in categories %}

@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Équipes {{ categorie.nom }} · Coach SCGT{% endblock %}
+
+{% block contenu %}
+    <a class="retour" href="{{ path('app_categorie', {id: categorie.id}) }}">← {{ categorie.nom }}</a>
+    <h1>Équipes {{ categorie.nom }} <small>{{ categorie.saison.libelle }}</small></h1>
+    <p class="sous-titre">Équipe habituelle de chaque joueur. Elle reste indicative : on peut convoquer un joueur dans n'importe quelle équipe.</p>
+
+    {% if categorie.equipes is empty %}
+        <div class="alerte alerte--info">Cette catégorie n'a pas encore d'équipe : un administrateur doit les créer.</div>
+    {% else %}
+        <form method="post" data-controller="repartition" data-turbo="false">
+            <input type="hidden" name="_token" value="{{ csrf_token('equipes-' ~ categorie.id) }}">
+
+            <div class="compteurs-equipes" aria-live="polite">
+                {% for equipe in categorie.equipes %}
+                    <span class="pastille">{{ equipe.libelle }} : <strong data-repartition-target="compteur" data-equipe="{{ equipe.id }}">–</strong></span>
+                {% endfor %}
+                <span class="pastille pastille--gris">Sans équipe : <strong data-repartition-target="compteur" data-equipe="">–</strong></span>
+            </div>
+
+            <ul class="presences">
+                {% for inscription in inscriptions %}
+                    {% set joueur = inscription.joueur %}
+                    {% set actuelle = inscription.equipeHabituelle ? inscription.equipeHabituelle.id : '' %}
+                    <li class="presence">
+                        <div class="presence__ligne">
+                            <span class="presence__nom"><strong>{{ joueur.prenom }}</strong> {{ joueur.nom }}</span>
+                            <span class="presence__choix choix-equipe" role="radiogroup" aria-label="Équipe de {{ joueur.prenom }}">
+                                {% for equipe in categorie.equipes %}
+                                    {% set id = 'e' ~ inscription.id ~ '-' ~ equipe.id %}
+                                    <input type="radio" id="{{ id }}" name="equipes[{{ inscription.id }}]" value="{{ equipe.id }}"
+                                           {{ actuelle == equipe.id ? 'checked' }} data-action="repartition#compter">
+                                    <label for="{{ id }}" title="{{ equipe.libelle }}">{{ equipe.nom }}</label>
+                                {% endfor %}
+                                {% set id = 'e' ~ inscription.id ~ '-aucune' %}
+                                <input type="radio" id="{{ id }}" name="equipes[{{ inscription.id }}]" value=""
+                                       {{ actuelle == '' ? 'checked' }} data-action="repartition#compter">
+                                <label for="{{ id }}" title="Sans équipe">–</label>
+                            </span>
+                        </div>
+                    </li>
+                {% else %}
+                    <li class="liste-joueurs__vide">Aucun joueur inscrit.</li>
+                {% endfor %}
+            </ul>
+
+            <div class="barre-enregistrer">
+                <span class="barre-enregistrer__compte">{{ inscriptions|length }} joueurs</span>
+                <button class="bouton bouton--jaune" type="submit">Enregistrer</button>
+            </div>
+        </form>
+    {% endif %}
+{% endblock %}

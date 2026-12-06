@@ -11,6 +11,7 @@ use App\Repository\InscriptionSaisonRepository;
 use App\Repository\SeanceRepository;
 use App\Service\FeuillePresence;
 use App\Service\SaisonCourante;
+use App\Service\VueCoach;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -32,18 +33,34 @@ final class SeanceController extends AbstractController
     }
 
     #[Route('', name: 'app_seances')]
-    public function index(#[CurrentUser] Utilisateur $utilisateur, SaisonCourante $saisonCourante, SeanceRepository $seances): Response
-    {
+    public function index(
+        Request $request,
+        VueCoach $vue,
+        #[CurrentUser] Utilisateur $utilisateur,
+        SaisonCourante $saisonCourante,
+        SeanceRepository $seances,
+    ): Response {
         $saison = $saisonCourante->get();
         if (!$saison) {
             return $this->render('saison/aucune.html.twig');
         }
         $maintenant = $this->horloge->now();
+        $toutLeClub = $vue->toutLeClub($request, $utilisateur, $saison);
+
+        $aCompleter = $seances->findACompleter($utilisateur, $saison, $maintenant, $toutLeClub);
+        $aVenir = $seances->findAVenir($utilisateur, $saison, $maintenant, toutLeClub: $toutLeClub);
+
+        // En tête : la séance en cours jusqu'à son heure de fin, sinon la prochaine. Pas répétée dans les listes.
+        $prochaine = $seances->findProchaine($utilisateur, $saison, $maintenant, $toutLeClub);
+        $sauf = static fn (array $liste) => array_values(array_filter($liste, static fn (Seance $s) => $s !== $prochaine));
 
         return $this->render('seance/index.html.twig', [
-            'a_completer' => $seances->findACompleter($utilisateur, $saison, $maintenant),
-            'a_venir' => $seances->findAVenir($utilisateur, $saison, $maintenant),
-            'saisies' => $seances->findSaisiesRecentes($utilisateur, $saison),
+            'tout_le_club' => $toutLeClub,
+            'prochaine' => $prochaine,
+            'en_cours' => $prochaine?->isEnCours($maintenant) ?? false,
+            'a_venir' => $sauf($aVenir),
+            'a_completer' => $sauf($aCompleter),
+            'saisies' => $sauf($seances->findSaisiesRecentes($utilisateur, $saison, toutLeClub: $toutLeClub)),
         ]);
     }
 
